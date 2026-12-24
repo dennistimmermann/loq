@@ -27,6 +27,7 @@ fun AlwaysOnPage() {
     val steps = listOf(R.string.always_step_open,R.string.always_step_gear,R.string.always_step_on,R.string.always_step_block)
 
     Screen(string(R.string.always_on)) {
+        item { Restart(Modifier.fillMaxWidth().wrapContentWidth()) }
         item { Note(string(R.string.always_text)) }
         item { Section(null,{ Item(it,R.drawable.ic_bolt,string(R.string.always_on),onOff(Setup.alwaysOn())) }) }
         item {
