@@ -57,6 +57,8 @@ class Filter:VpnService() {
         if(tun==null) return off()
 
         lists = Lists(this).also { relay = Relay(tun!!,it) }
+        // Pages read always-on and lockdown from the running service.
+        tick.intValue++
     }
 
     private fun stop() {
@@ -83,6 +85,7 @@ class Filter:VpnService() {
     override fun onRevoke() = off()
 
     override fun onDestroy() {
+        tick.intValue++
         close()
         live = null
         super.onDestroy()
