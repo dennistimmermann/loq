@@ -85,7 +85,7 @@ fun LoqTheme(content:@Composable ()->Unit) {
 
 // The system's type, as Android's Settings uses it: on Pixels one tuned Google Sans Flex family per Material style
 // ("variable-body-large" …); elsewhere Android falls back to the phone's own default font for a family it doesn't have.
-private fun family(name:String) = FontFamily(android.graphics.Typeface.create("variable-$name",android.graphics.Typeface.NORMAL))
+fun family(name:String) = FontFamily(android.graphics.Typeface.create("variable-$name",android.graphics.Typeface.NORMAL))
 private fun TextStyle.system(name:String) = copy(fontFamily=family(name))
 private val typography = Typography().run { Typography(
     displayLarge.system("display-large"),displayMedium.system("display-medium"),displaySmall.system("display-small"),

@@ -1,6 +1,8 @@
 package com.tmrmn.loq
 
 import android.animation.ValueAnimator
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.size
@@ -20,7 +22,15 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import java.time.LocalTime
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -104,6 +114,51 @@ fun Restart(modifier:Modifier=Modifier) {
             drawCircle(ink,3.5f,Offset(172f,56f),shield,Stroke(2f))
             drawLine(ink.copy(shield),Offset(175.5f,56f),Offset(185f,56f),2f,StrokeCap.Round)
             drawLine(ink.copy(shield),Offset(182f,56f),Offset(182f,59.5f),2f,StrokeCap.Round)
+        }
+    }
+}
+
+// "Activity": today's blocked count over 24 bars, one per local hour, each as tall as its lookups against the busiest
+// hour, its blocked part in primary; the current hour sits on a lighter column. Greyed while Loq is off. The bars grow in
+// once on first show (instantly while Android's animations are off) and then follow the counts.
+@Composable
+fun Hours(t:Tally, on:Boolean, modifier:Modifier=Modifier) {
+    val grow = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { grow.animateTo(1f,tween(700)) }
+    val text = rememberTextMeasurer()
+    val density = LocalDensity.current
+    // Text sized in the picture's units, which the Art's scale turns into dp.
+    val type = MaterialTheme.typography
+    fun TextStyle.units(size:Float) = with(density) { copy(fontSize=size.toSp(),lineHeight=TextUnit.Unspecified) }
+    val big = type.displayLarge.units(56f).copy(fontFamily=family("display-small-emphasized"),fontWeight=FontWeight.Medium)
+    val small = type.bodyLarge.units(15f)
+    val tiny = type.labelSmall.units(11f)
+    val label = stringResource(R.string.blocked_today)
+    val now = LocalTime.now().hour
+    val max = t.lookups.max().coerceAtLeast(1)
+
+    Art(modifier) { colors,_ ->
+        val blocked = if(on) colors.primary else colors.onSurface.copy(.38f)
+        val rest = if(on) colors.outlineVariant else colors.onSurface.copy(.12f)
+        drawText(text,"%,d".format(t.blocks.sum()),Offset(28f,36f),big.copy(color=if(on) colors.primary else colors.onSurfaceVariant))
+        drawText(text,label,Offset(30f,104f),small.copy(color=colors.onSurfaceVariant))
+
+        // 24 slots across 28..272, bars from the baseline up to 96 units, every sixth hour labelled below.
+        val slot = 244f/24
+        val bar = slot*.66f
+        val base = 240f
+        drawRoundRect(colors.surfaceContainerHighest,Offset(28+slot*now,base-102),Size(slot,108f),CornerRadius(slot/2))
+        for(h in 0 until 24) {
+            val x = 28+slot*h+(slot-bar)/2
+            val all = 96f*t.lookups[h]/max*grow.value
+            val part = 96f*t.blocks[h]/max*grow.value
+            if(h%6==0) {
+                val hour = text.measure("$h",tiny)
+                drawText(hour,colors.onSurfaceVariant,Offset(28+slot*h+(slot-hour.size.width)/2,base+10))
+            }
+            // An empty hour shows as a dot, so all 24 slots read.
+            drawRoundRect(rest,Offset(x,base-maxOf(all,bar)),Size(bar,maxOf(all,bar)),CornerRadius(bar/2))
+            if(part>0f) drawRoundRect(blocked,Offset(x,base-maxOf(part,bar)),Size(bar,maxOf(part,bar)),CornerRadius(bar/2))
         }
     }
 }

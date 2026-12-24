@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
-// The main page: notices for what goes around Loq, the main switch, then activity, the lists, your domains, excluded apps, always-on and About.
+// The main page: notices for what goes around Loq, the main switch with Activity under it, Filtering, Connection and About.
 @Composable
 fun Settings() {
     val c = context()
@@ -40,17 +40,17 @@ fun Settings() {
         }
         // Read in the row, so the counts redraw only it.
         item { Section(null,{
-            val blocks = Activity.read(c).blocks
+            val blocks = Activity.read(c).blocks.sum()
             Link(it,R.drawable.ic_visibility_off,string(R.string.activity),pluralStringResource(R.plurals.activity_summary,blocks,blocks),Page.Activity)
         }) }
         item {
-            Section(null,
+            Section(string(R.string.filtering),
                 { Link(it,R.drawable.ic_shield,string(R.string.lists),pluralStringResource(R.plurals.lists_summary,lists.size,lists.size,domains),Page.Lists) },
                 { Link(it,R.drawable.ic_web_asset,string(R.string.domains),string(R.string.domains_summary,c.allowed().size,c.blocked().size),Page.Domains) },
                 { Link(it,R.drawable.ic_grid_view,string(R.string.excluded),if(excluded==0) string(R.string.none) else pluralStringResource(R.plurals.apps,excluded,excluded),Page.Excluded) },
             )
         }
-        item { Section(null,{ Item(it,R.drawable.ic_bolt,string(R.string.always_on),if(listed) onOff(always) else string(R.string.always_on_later),onClick={ nav.open(Page.AlwaysOn) },enabled=listed) }) }
+        item { Section(string(R.string.connection),{ Item(it,R.drawable.ic_bolt,string(R.string.always_on),if(listed) onOff(always) else string(R.string.always_on_later),onClick={ nav.open(Page.AlwaysOn) },enabled=listed) }) }
         item { Section(null,{ Link(it,R.drawable.ic_info,string(R.string.about),stringResource(R.string.version_summary,c.version),Page.About) }) }
     }
 }

@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 
 class Main:ComponentActivity() {
     // A field, because SharedPreferences holds its listeners weakly. Activity's counts redraw through their own state.
-    private val changed = SharedPreferences.OnSharedPreferenceChangeListener { _,key -> if(key !in setOf("day","lookups","blocks")) tick.intValue++ }
+    private val changed = SharedPreferences.OnSharedPreferenceChangeListener { _,key -> if(key !in setOf("day","lookupHours","blockHours")) tick.intValue++ }
 
     override fun onCreate(state:Bundle?) {
         super.onCreate(state)

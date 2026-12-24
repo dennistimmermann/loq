@@ -4,22 +4,27 @@ package com.tmrmn.loq
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 
-// "Activity": today's counts, then the names blocked lately (a tap allows one) and the most blocked ones.
+// "Activity": today's counts as a picture and in words, then the names blocked lately (a tap allows one) and the most blocked ones.
 @Composable
 fun ActivityPage() {
     val c = context()
     val t = Activity.read(c)
     val allowed = c.allowed()
-    val percent = if(t.lookups==0) 0 else t.blocks*100/t.lookups
+    val lookups = t.lookups.sum()
+    val blocks = t.blocks.sum()
+    val percent = if(lookups==0) 0 else blocks*100/lookups
     val top = t.top.entries.sortedByDescending { it.value }.take(Tuning.ranked)
     val recent = string(R.string.recent)
     val ranked = string(R.string.top)
@@ -28,8 +33,9 @@ fun ActivityPage() {
     Screen(string(R.string.activity),ListItemDefaults.SegmentedGap) {
         item {
             Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                Hours(t,c.on(),Modifier.fillMaxWidth().wrapContentWidth())
                 if(!c.on()) Note(string(R.string.activity_off))
-                Section(null,{ Item(it,R.drawable.ic_visibility_off,pluralStringResource(R.plurals.activity_today,t.lookups,t.blocks,t.lookups,percent)) })
+                Section(null,{ Item(it,R.drawable.ic_visibility_off,pluralStringResource(R.plurals.activity_today,lookups,blocks,lookups,percent)) })
                 if(t.recent.isNotEmpty()) Note(string(R.string.recent_note))
             }
         }

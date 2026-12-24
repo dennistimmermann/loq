@@ -51,7 +51,7 @@ fun ListsPage() {
 
     Screen(string(R.string.lists)) {
         item {
-            Section(null,*Source.entries.map { s -> @Composable { shapes:ListItemShapes ->
+            Section(string(R.string.choose),*Source.entries.map { s -> @Composable { shapes:ListItemShapes ->
                 val updated = c.updated(s)
                 val summary = if(updated==0L) string(R.string.not_downloaded) else string(R.string.list_summary,c.count(s),ago(updated))
                 SwitchRow(shapes,s.title,s in chosen,summary) { set(s,it) }
