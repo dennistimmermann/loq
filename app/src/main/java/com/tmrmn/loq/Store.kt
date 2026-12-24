@@ -1,0 +1,42 @@
+package com.tmrmn.loq
+
+import android.content.Context
+
+// The settings, all that Android's backup takes (res/xml/data_extraction_rules.xml); local holds what belongs to this phone.
+val Context.prefs get() = getSharedPreferences("loq",0)
+val Context.local get() = getSharedPreferences("local",0)
+
+// The lists Loq can download; each entry also blocks its subdomains (Domains).
+enum class Source(val id:String, val title:String, val url:String, val default:Boolean=false) {
+    StevenBlack("stevenblack","StevenBlack unified","https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts"),
+    Oisd("oisd","OISD big","https://big.oisd.nl/domainswild2"),
+    Light("light","HaGeZi Light",hagezi("light"),true),
+    Normal("normal","HaGeZi Normal",hagezi("multi")),
+    Pro("pro","HaGeZi Pro",hagezi("pro")),
+    // The full TIF is 871k domains and 15.6 MB, so only medium.
+    Threats("tif","HaGeZi Threat Intelligence Feeds",hagezi("tif.medium")),
+}
+
+private fun hagezi(name:String) = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/$name-onlydomains.txt"
+
+object Tuning {
+    const val ttl = 60 // s, of a blocked answer
+    const val refresh = 24*60*60*1000L // ms between list downloads while Loq runs
+    const val timeout = 30_000 // ms, connect and read of a list download
+    // shortcut: answers above it are truncated and the lookup fails (no TCP); raise once netd's limit is measured.
+    const val mtu = 1500
+}
+
+fun Context.on() = prefs.getBoolean("on",false)
+fun Context.chosen():Set<Source> = prefs.getStringSet("lists",null)?.let { ids -> Source.entries.filterTo(mutableSetOf()) { it.id in ids } }
+    ?: Source.entries.filterTo(mutableSetOf()) { it.default }
+fun Context.allowed():Set<String> = prefs.getStringSet("allowed",null) ?: emptySet()
+fun Context.blocked():Set<String> = prefs.getStringSet("blocked",null) ?: emptySet()
+
+// Per downloaded list: its domain count, when it was last fetched (ms) and its ETag.
+fun Context.count(s:Source) = local.getInt(s.id+"Count",0)
+fun Context.updated(s:Source) = local.getLong(s.id+"Updated",0)
+fun Context.etag(s:Source) = local.getString(s.id+"Etag",null)
+
+// The disclosure version the user agreed to (Setup), 0 for none.
+fun Context.consent() = local.getInt("consent",0)

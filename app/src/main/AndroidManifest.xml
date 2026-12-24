@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <!-- Normal permissions, granted at install: list downloads and allowed lookups, and the network's Private DNS setting. -->
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+ <application android:dataExtractionRules="@xml/data_extraction_rules" android:label="@string/app_name" android:icon="@drawable/icon" android:theme="@style/Loq">
+  <activity android:name=".Main" android:exported="true" android:windowSoftInputMode="adjustResize">
+   <intent-filter>
+    <action android:name="android.intent.action.MAIN"/>
+    <category android:name="android.intent.category.LAUNCHER"/>
+   </intent-filter>
+  </activity>
+  <!-- Only Android binds it (BIND_VPN_SERVICE); the intent filter lets it be chosen as always-on VPN. -->
+  <service android:name=".Filter" android:exported="false" android:permission="android.permission.BIND_VPN_SERVICE">
+   <intent-filter><action android:name="android.net.VpnService"/></intent-filter>
+  </service>
+ </application>
+</manifest>
