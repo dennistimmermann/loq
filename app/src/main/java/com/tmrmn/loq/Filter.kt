@@ -19,6 +19,8 @@ fun turn(c:Context, on:Boolean):Intent? {
 // The VPN that only DNS enters: one fake server routed into the tunnel, everything else stays outside.
 class Filter:VpnService() {
     private var tun:ParcelFileDescriptor? = null
+    private var lists:Lists? = null
+    private var relay:Relay? = null
 
     companion object {
         // 192.0.2.0/24 is reserved for documentation, so it can't clash with a real network.
@@ -52,14 +54,22 @@ class Filter:VpnService() {
             .setMetered(false).setMtu(Tuning.mtu).establish()
         if(tun==null) return off()
 
-        // Relay (packets) and Lists (downloads, rules) start here, tied to this tunnel.
+        lists = Lists(this).also { relay = Relay(tun!!,it) }
     }
 
     private fun stop() {
-        // Relay and Lists stop here, before the tunnel closes.
+        close()
+        stopSelf()
+    }
+
+    // The Relay stops before the tunnel closes, so nothing of this session reaches the next one.
+    private fun close() {
+        relay?.stop()
+        lists?.stop()
+        relay = null
+        lists = null
         tun?.close()
         tun = null
-        stopSelf()
     }
 
     private fun off() {
@@ -71,8 +81,7 @@ class Filter:VpnService() {
     override fun onRevoke() = off()
 
     override fun onDestroy() {
-        tun?.close()
-        tun = null
+        close()
         live = null
         super.onDestroy()
     }
