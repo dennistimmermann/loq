@@ -20,6 +20,22 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
+// "Always-on VPN": Android can't open Loq's own VPN page for an app, so the steps there from its overview.
+@Composable
+fun AlwaysOnPage() {
+    val c = context()
+    val steps = listOf(R.string.always_step_open,R.string.always_step_gear,R.string.always_step_on,R.string.always_step_block)
+
+    Screen(string(R.string.always_on)) {
+        item { Note(string(R.string.always_text)) }
+        item { Section(null,{ Item(it,R.drawable.ic_bolt,string(R.string.always_on),onOff(Setup.alwaysOn())) }) }
+        item {
+            Section(string(R.string.always_how),*steps.mapIndexed { i,step -> @Composable { s:ListItemShapes -> Item(s,null,"${i+1}. "+string(step)) } }.toTypedArray())
+        }
+        item { Button({ Setup.vpn(c) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(string(R.string.open_vpn)) } }
+    }
+}
+
 // "Filter lists": a switch per list, with what was last downloaded.
 @Composable
 fun ListsPage() {

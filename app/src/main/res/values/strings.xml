@@ -28,6 +28,12 @@
  <string name="domains_summary">Allowed %2$d, blocked %3$d</string>
  <string name="always_on">Always-on VPN</string>
  <string name="always_on_later">Available once you have turned on %1$s</string>
+ <string name="always_text">With Always-on VPN, Android starts %1$s with the phone and again whenever it stops. Android doesn’t let apps open their own VPN page, so it takes a few taps in Android’s VPN settings.</string>
+ <string name="always_how">How to turn it on</string>
+ <string name="always_step_open">Tap Open VPN settings below</string>
+ <string name="always_step_gear">Tap the gear next to %1$s</string>
+ <string name="always_step_on">Turn on Always-on VPN</string>
+ <string name="always_step_block">Leave “Block connections without VPN” off: %1$s only carries DNS, so it would cut off the internet</string>
  <string name="about">About</string>
  <string name="version_summary">Version %1$s</string>
 

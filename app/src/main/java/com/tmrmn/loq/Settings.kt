@@ -43,7 +43,7 @@ fun Settings() {
                 { Link(it,R.drawable.ic_web_asset,string(R.string.domains),string(R.string.domains_summary,c.allowed().size,c.blocked().size),Page.Domains) },
             )
         }
-        item { Section(null,{ Item(it,R.drawable.ic_bolt,string(R.string.always_on),if(listed) onOff(always) else string(R.string.always_on_later),onClick={ Setup.vpn(c) },enabled=listed) }) }
+        item { Section(null,{ Item(it,R.drawable.ic_bolt,string(R.string.always_on),if(listed) onOff(always) else string(R.string.always_on_later),onClick={ nav.open(Page.AlwaysOn) },enabled=listed) }) }
         item { Section(null,{ Link(it,R.drawable.ic_info,string(R.string.about),stringResource(R.string.version_summary,c.version),Page.About) }) }
     }
 }
