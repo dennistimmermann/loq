@@ -17,7 +17,8 @@ class Lists(private val c:Context):SharedPreferences.OnSharedPreferenceChangeLis
 
     init {
         c.prefs.registerOnSharedPreferenceChangeListener(this)
-        worker.scheduleWithFixedDelay(::update,0,Tuning.refresh,TimeUnit.MILLISECONDS)
+        worker.execute(::update)
+        worker.scheduleWithFixedDelay(::refresh,Tuning.retry,Tuning.retry,TimeUnit.MILLISECONDS)
     }
 
     fun stop() {
@@ -29,11 +30,16 @@ class Lists(private val c:Context):SharedPreferences.OnSharedPreferenceChangeLis
         if(key in setOf("lists","allowed","blocked")) worker.execute(::update)
     }
 
-    // Rules from the files there are, then a download of every list not fetched within Tuning.refresh, which
-    // includes newly chosen ones.
+    // Rules from the files there are, then the downloads.
     private fun update() {
         build()
-        for(s in c.chosen()) if(System.currentTimeMillis()-c.updated(s)>=Tuning.refresh && download(s)) build()
+        refresh()
+    }
+
+    // Downloads every list not fetched within Tuning.refresh, which includes newly chosen ones and failed ones.
+    private fun refresh() {
+        val stale = c.chosen().filter { System.currentTimeMillis()-c.updated(it)>=Tuning.refresh }
+        if(stale.map(::download).any { it }) build()
     }
 
     private fun build() {

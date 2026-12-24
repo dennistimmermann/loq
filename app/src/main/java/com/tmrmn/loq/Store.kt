@@ -26,6 +26,7 @@ private fun hagezi(name:String) = "https://raw.githubusercontent.com/hagezi/dns-
 object Tuning {
     const val ttl = 60 // s, of a blocked answer
     const val refresh = 24*60*60*1000L // ms between list downloads while Loq runs
+    const val retry = 60*60*1000L // ms between checks for lists that are due or failed, e.g. after a first start offline
     const val timeout = 30_000 // ms, connect and read of a list download
     // shortcut: answers above it are truncated and the lookup fails (no TCP); raise once netd's limit is measured.
     const val mtu = 1500
