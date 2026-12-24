@@ -9,42 +9,46 @@ import java.net.URL
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
-// The chosen lists, downloaded and compiled on one serial worker, and the rules the Relay reads.
+// The chosen lists, downloaded and compiled in the background, and the rules the Relay reads.
 class Lists(private val c:Context):SharedPreferences.OnSharedPreferenceChangeListener {
-    @Volatile var rules = Rules(emptyList(),emptySet())
+    // Loaded before the Relay starts, so the first lookups are already filtered.
+    @Volatile var rules = load()
         private set
-    private val worker = Executors.newSingleThreadScheduledExecutor()
+    private val refreshing = downloads.scheduleWithFixedDelay(::refresh,0,Tuning.retry,TimeUnit.MILLISECONDS)
+
+    companion object {
+        // Shared by every session, so an old session's download never writes the same file as a new one's.
+        private val downloads = Executors.newSingleThreadScheduledExecutor()
+        // Apart from downloads, so a changed list or domain takes effect at once.
+        private val builds = Executors.newSingleThreadExecutor()
+    }
 
     init {
         c.prefs.registerOnSharedPreferenceChangeListener(this)
-        worker.execute(::update)
-        worker.scheduleWithFixedDelay(::refresh,Tuning.retry,Tuning.retry,TimeUnit.MILLISECONDS)
     }
 
+    // A running download finishes; its file is good for the next session.
     fun stop() {
         c.prefs.unregisterOnSharedPreferenceChangeListener(this)
-        worker.shutdownNow()
+        refreshing.cancel(false)
     }
 
     override fun onSharedPreferenceChanged(p:SharedPreferences, key:String?) {
-        if(key in setOf("lists","allowed","blocked")) worker.execute(::update)
-    }
+        if(key !in setOf("lists","allowed","blocked")) return
 
-    // Rules from the files there are, then the downloads.
-    private fun update() {
-        build()
-        refresh()
+        builds.execute { rules = load() }
+        if(key=="lists") downloads.execute(::refresh)
     }
 
     // Downloads every list not fetched within Tuning.refresh, which includes newly chosen ones and failed ones.
     private fun refresh() {
         val stale = c.chosen().filter { System.currentTimeMillis()-c.updated(it)>=Tuning.refresh }
-        if(stale.map(::download).any { it }) build()
+        if(stale.map(::download).any { it }) builds.execute { rules = load() }
     }
 
-    private fun build() {
+    private fun load():Rules {
         val lists = c.chosen().mapNotNull { s -> file(s).takeIf(File::exists)?.let { try { Domains.read(it) } catch(e:IOException) { null } } }
-        rules = Rules(lists+Domains.compile(c.blocked().asSequence()),c.allowed().toSet())
+        return Rules(lists+Domains.compile(c.blocked().asSequence()),c.allowed().toSet())
     }
 
     // True when a new file was written; on failure the previous one stays.

@@ -11,7 +11,7 @@ import android.system.OsConstants
 fun turn(c:Context, on:Boolean):Intent? {
     if(on) VpnService.prepare(c)?.let { return it }
 
-    c.prefs.edit().putBoolean("on",on).apply()
+    c.local.edit().putBoolean("on",on).apply()
     c.startService(Intent(c,Filter::class.java))
     return null
 }
@@ -36,7 +36,7 @@ class Filter:VpnService() {
 
     override fun onStartCommand(intent:Intent?, flags:Int, id:Int):Int {
         // Android starts an always-on VPN with this action.
-        if(intent?.action==SERVICE_INTERFACE) prefs.edit().putBoolean("on",true).apply()
+        if(intent?.action==SERVICE_INTERFACE) local.edit().putBoolean("on",true).apply()
 
         if(on()) start() else stop()
         return START_STICKY
@@ -73,7 +73,7 @@ class Filter:VpnService() {
     }
 
     private fun off() {
-        prefs.edit().putBoolean("on",false).apply()
+        local.edit().putBoolean("on",false).apply()
         stop()
     }
 

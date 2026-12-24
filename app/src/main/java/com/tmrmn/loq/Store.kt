@@ -28,11 +28,12 @@ object Tuning {
     const val refresh = 24*60*60*1000L // ms between list downloads while Loq runs
     const val retry = 60*60*1000L // ms between checks for lists that are due or failed, e.g. after a first start offline
     const val timeout = 30_000 // ms, connect and read of a list download
-    // shortcut: answers above it are truncated and the lookup fails (no TCP); raise once netd's limit is measured.
-    const val mtu = 1500
+    // shortcut: answers above it are truncated and the lookup fails (no TCP); 8 KiB is Android's resolver buffer.
+    const val mtu = 8192
 }
 
-fun Context.on() = prefs.getBoolean("on",false)
+// Local: a backup restored on another phone has no VPN consent there.
+fun Context.on() = local.getBoolean("on",false)
 fun Context.chosen():Set<Source> = prefs.getStringSet("lists",null)?.let { ids -> Source.entries.filterTo(mutableSetOf()) { it.id in ids } }
     ?: Source.entries.filterTo(mutableSetOf()) { it.default }
 fun Context.allowed():Set<String> = prefs.getStringSet("allowed",null) ?: emptySet()
