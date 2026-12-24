@@ -27,7 +27,7 @@ fun AlwaysOnPage() {
     val steps = listOf(R.string.always_step_open,R.string.always_step_gear,R.string.always_step_on,R.string.always_step_block)
 
     Screen(string(R.string.always_on)) {
-        item { Restart(Modifier.fillMaxWidth().wrapContentWidth()) }
+        item { Restart(Setup.alwaysOn(),Modifier.fillMaxWidth()) }
         item { Note(string(R.string.always_text)) }
         item { Section(null,{ Item(it,R.drawable.ic_bolt,string(R.string.always_on),onOff(Setup.alwaysOn())) }) }
         item {
@@ -133,6 +133,7 @@ private val notices = listOf(
     Triple(R.string.notice_symbols,R.string.notice_symbols_text,apacheLicence),
     Triple(R.string.notice_androidx,R.string.notice_androidx_text,apacheLicence),
     Triple(R.string.notice_kotlin,R.string.notice_kotlin_text,apacheLicence),
+    Triple(R.string.notice_serif,R.string.notice_serif_text,R.string.ofl to R.raw.ofl),
 )
 
 @Composable

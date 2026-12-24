@@ -24,7 +24,6 @@ fun ActivityPage() {
     val allowed = c.allowed()
     val lookups = t.lookups.sum()
     val blocks = t.blocks.sum()
-    val percent = if(lookups==0) 0 else blocks*100/lookups
     val top = t.top.entries.sortedByDescending { it.value }.take(Tuning.ranked)
     val recent = string(R.string.recent)
     val ranked = string(R.string.top)
@@ -35,7 +34,7 @@ fun ActivityPage() {
             Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 Hours(t,c.on(),Modifier.fillMaxWidth().wrapContentWidth())
                 if(!c.on()) Note(string(R.string.activity_off))
-                Section(null,{ Item(it,R.drawable.ic_visibility_off,pluralStringResource(R.plurals.activity_today,lookups,blocks,lookups,percent)) })
+                Section(null,{ Item(it,R.drawable.ic_visibility_off,pluralStringResource(R.plurals.activity_today,lookups,blocks,lookups,t.percent)) })
                 if(t.recent.isNotEmpty()) Note(string(R.string.recent_note))
             }
         }

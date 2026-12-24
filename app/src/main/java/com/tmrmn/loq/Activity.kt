@@ -6,11 +6,18 @@ import android.os.Looper
 import androidx.compose.runtime.mutableIntStateOf
 import java.time.LocalDateTime
 
-// Today's counts per local hour, the last blocked names and the most blocked ones. Plain Kotlin, so it is tested without Android.
+// A lookup as the status card shows it; serial rises with every one, so the card knows the new ones.
+class Lookup(val name:String, val blocked:Boolean, val serial:Long)
+
+// Today's counts per local hour, the last lookups, the last blocked names and the most blocked ones. Plain Kotlin, so it is
+// tested without Android.
 class Tally(var day:Long=0, val lookups:IntArray=IntArray(24), val blocks:IntArray=IntArray(24)) {
     // Newest first: name and time (ms).
     val recent = ArrayDeque<Pair<String,Long>>()
     val top = HashMap<String,Int>()
+    // Newest first: the last lookups, blocked or not, for the status card.
+    val latest = ArrayDeque<Lookup>()
+    private var serial = 0L
 
     // A new local day starts the counts from 0; the names stay.
     fun roll(today:Long) {
@@ -21,21 +28,31 @@ class Tally(var day:Long=0, val lookups:IntArray=IntArray(24), val blocks:IntArr
         blocks.fill(0)
     }
 
-    // blocked is the name when it was blocked, null when the lookup was passed on.
-    fun add(blocked:String?, time:Long, today:Long, hour:Int) {
+    // An unusual query has no name; it only counts.
+    fun add(name:String?, blocked:Boolean, time:Long, today:Long, hour:Int) {
         roll(today)
         lookups[hour]++
-        if(blocked==null) return
+        if(name==null) return
+
+        // A name asked again at once (A, then AAAA) stays one row.
+        if(name!=latest.firstOrNull()?.name) {
+            latest.addFirst(Lookup(name,blocked,++serial))
+            if(latest.size>Tuning.latest) latest.removeLast()
+        }
+        if(!blocked) return
 
         blocks[hour]++
-        recent.addFirst(blocked to time)
+        recent.addFirst(name to time)
         if(recent.size>Tuning.recent) recent.removeLast()
         // When full, the least blocked name makes room, so new ones can still rise.
-        if(blocked !in top && top.size>=Tuning.top) top.remove(top.minBy { it.value }.key)
-        top.merge(blocked,1,Int::plus)
+        if(name !in top && top.size>=Tuning.top) top.remove(top.minBy { it.value }.key)
+        top.merge(name,1,Int::plus)
     }
 
-    fun copy() = Tally(day,lookups.copyOf(),blocks.copyOf()).also { it.recent += recent; it.top += top }
+    // Blocked of 100 lookups today.
+    val percent get() = lookups.sum().let { if(it==0) 0 else blocks.sum()*100/it }
+
+    fun copy() = Tally(day,lookups.copyOf(),blocks.copyOf()).also { it.recent += recent; it.top += top; it.latest += latest }
 }
 
 // Fed by the Relay for every lookup. Only the counts go to local, so they survive restarts; the names stay in memory,
@@ -55,9 +72,9 @@ object Activity {
 
     private fun tally(c:Context) = tally ?: Tally(c.local.getLong("day",0),c.hours("lookupHours"),c.hours("blockHours")).also { tally = it }
 
-    @Synchronized fun add(c:Context, blocked:String?) {
+    @Synchronized fun add(c:Context, name:String?, blocked:Boolean) {
         val now = LocalDateTime.now()
-        tally(c).add(blocked,System.currentTimeMillis(),now.toLocalDate().toEpochDay(),now.hour)
+        tally(c).add(name,blocked,System.currentTimeMillis(),now.toLocalDate().toEpochDay(),now.hour)
         if(pending) return
 
         pending = true

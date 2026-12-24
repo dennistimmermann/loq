@@ -1,0 +1,6 @@
+<!-- The mark cropped to its 64 box, for the Quick Settings tile: at 24 dp the hatched lines are thin solid ones. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="64" android:viewportHeight="64">
+ <group android:translateX="-22" android:translateY="-22">
+  <path android:fillColor="#FFFFFFFF" android:pathData="M33.5,36H68.5A2.5,2.5 0 0 1 68.5,41H33.5A2.5,2.5 0 0 1 33.5,36ZM33.5,67H57.5A2.5,2.5 0 0 1 57.5,72H33.5A2.5,2.5 0 0 1 33.5,67ZM25,60.5L28,47.5L83,47.5L80,60.5Z"/>
+ </group>
+</vector>

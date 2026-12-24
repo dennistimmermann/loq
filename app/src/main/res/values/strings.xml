@@ -11,6 +11,9 @@
  <string name="notice_androidx_text" translatable="false">Copyright The Android Open Source Project</string>
  <string name="notice_kotlin" translatable="false">Kotlin</string>
  <string name="notice_kotlin_text" translatable="false">Copyright JetBrains s.r.o. and Kotlin Programming Language contributors</string>
+ <string name="ofl" translatable="false">SIL Open Font License 1.1</string>
+ <string name="notice_serif" translatable="false">Instrument Serif</string>
+ <string name="notice_serif_text" translatable="false">Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)\n\n%1$s’s wordmark, names and figures are set in Instrument Serif Regular, unchanged.</string>
 
  <string name="use">Use %1$s</string>
  <string name="strict_title">Private DNS goes around %1$s</string>
@@ -44,10 +47,14 @@
  <string name="filtering">Filtering</string>
  <string name="connection">Connection</string>
  <string name="activity">Activity</string>
- <plurals name="activity_summary">
-  <item quantity="one">%1$,d blocked today</item>
-  <item quantity="other">%1$,d blocked today</item>
+ <string name="protecting">Protecting</string>
+ <string name="attention">Needs attention</string>
+ <plurals name="lookups">
+  <item quantity="one">lookup</item>
+  <item quantity="other">lookups</item>
  </plurals>
+ <string name="share">of lookups</string>
+ <string name="nothing_seen">No lookups since %1$s started</string>
  <string name="version_summary">Version %1$s</string>
 
  <string name="not_downloaded">Not downloaded yet</string>

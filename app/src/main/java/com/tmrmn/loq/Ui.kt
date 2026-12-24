@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -26,14 +27,19 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 
 // Bumped by Main on any preference change and on resume. prefs reads it, and so does context(), for Setup: composables that
 // use them recompose whenever either may have changed.
@@ -104,9 +110,10 @@ fun Switched(on:Boolean) = Switch(on,null,mute,thumbContent={
 // Settings' collapsed bar: 8 dp lower than Material's.
 private val collapsed = 56.dp
 
-// A page with a collapsing large title and a back arrow when there is a page to go back to.
+// A page with a collapsing large title and a back arrow when there is a page to go back to. With lockup the title is the
+// mark and wordmark.
 @Composable
-fun Screen(title:String, gap:Dp=12.dp, content:LazyListScope.()->Unit) {
+fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListScope.()->Unit) {
     val nav = LocalNav.current
     val list = rememberLazyListState()
     // Like Android's Settings, a sub-page opens with its title collapsed; pulling down expands it.
@@ -127,8 +134,12 @@ fun Screen(title:String, gap:Dp=12.dp, content:LazyListScope.()->Unit) {
                 title = {
                     val big = LocalTextStyle.current.fontSize>MaterialTheme.typography.titleLarge.fontSize
                     // As in Settings: titles in the emphasized faces, expanded ones 24 dp from the edge (8 dp more than Material's).
-                    if(big) Text(title,Modifier.padding(start=8.dp),style=LocalTextStyle.current.copy(fontFamily=family("display-small-emphasized"),fontWeight=FontWeight.Medium))
-                    else Text(title,style=LocalTextStyle.current.copy(fontFamily=family("title-large-emphasized"),fontWeight=FontWeight.Medium))
+                    when {
+                        lockup && big -> Lockup(48.dp,52.sp,Modifier.padding(start=8.dp))
+                        lockup -> Lockup(30.dp,32.sp,Modifier.padding(start=8.dp))
+                        big -> Text(title,Modifier.padding(start=8.dp),style=LocalTextStyle.current.copy(fontFamily=family("display-small-emphasized"),fontWeight=FontWeight.Medium))
+                        else -> Text(title,style=LocalTextStyle.current.copy(fontFamily=family("title-large-emphasized"),fontWeight=FontWeight.Medium))
+                    }
                 },
                 // In a circle, like Android's own Settings, and spaced like it: 24 dp from the edge, about 20 dp to the title.
                 navigationIcon = { if(deep) FilledTonalIconButton(onClick=nav::back,Modifier.padding(start=16.dp,end=11.dp),colors=IconButtonDefaults.filledTonalIconButtonColors(containerColor=MaterialTheme.colorScheme.surfaceContainerHighest)) {
@@ -222,6 +233,20 @@ fun SwitchRow(shapes:ListItemShapes, title:String, on:Boolean, summary:String?, 
 // Roles for whole rows and cards; their drawn Switch is muted, as Android only reports a row's role when no child has one.
 val switch = Modifier.semantics { role = Role.Switch }
 val mute = Modifier.clearAndSetSemantics {}
+
+// The wordmark's face, which the pictures' figures share: Instrument Serif Regular.
+val serif = FontFamily(Font(R.font.instrumentserif))
+
+// Mark and wordmark, read as the app's name; a longer name (Loq Dev) is set whole in the wordmark's face.
+@Composable
+fun Lockup(logo:Dp, size:TextUnit, modifier:Modifier=Modifier) {
+    val name = stringResource(R.string.app_name)
+    Row(modifier.clearAndSetSemantics { contentDescription=name },Arrangement.spacedBy(logo*.13f),Alignment.CenterVertically) {
+        // mark.xml is on the launcher icon's 108 grid, where the mark takes the middle 64.
+        Icon(painterResource(R.drawable.mark),null,Modifier.size(logo).scale(108f/64),markColour())
+        Text(name,fontFamily=serif,fontSize=size,lineHeight=size,letterSpacing=(-.02).em)
+    }
+}
 
 // A problem card, with an optional button that fixes it.
 @Composable

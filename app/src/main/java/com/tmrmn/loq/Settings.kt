@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
-// The main page: notices for what goes around Loq, the main switch with Activity under it, Filtering, Connection and About.
+// The main page: the status card, notices for what goes around Loq, the main switch, Filtering, Connection and About.
 @Composable
 fun Settings() {
     val c = context()
@@ -22,7 +22,8 @@ fun Settings() {
     val domains = lists.sumOf { c.count(it) }
     val excluded = c.excluded().size
 
-    Screen(string(R.string.app_name)) {
+    Screen(string(R.string.app_name),lockup=true) {
+        item { Status(on,strict || lockdown) }
         if(strict) item {
             Notice(string(R.string.strict_title),string(R.string.strict_text),colors.errorContainer,colors.onErrorContainer,string(R.string.open_network)) { Setup.network(c) }
         }
@@ -38,11 +39,6 @@ fun Settings() {
                 }
             }
         }
-        // Read in the row, so the counts redraw only it.
-        item { Section(null,{
-            val blocks = Activity.read(c).blocks.sum()
-            Link(it,R.drawable.ic_visibility_off,string(R.string.activity),pluralStringResource(R.plurals.activity_summary,blocks,blocks),Page.Activity)
-        }) }
         item {
             Section(string(R.string.filtering),
                 { Link(it,R.drawable.ic_shield,string(R.string.lists),pluralStringResource(R.plurals.lists_summary,lists.size,lists.size,domains),Page.Lists) },

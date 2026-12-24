@@ -47,9 +47,9 @@ class Relay(private val c:Context, tun:ParcelFileDescriptor, private val lists:L
 
     private fun handle(packet:ByteArray, n:Int) {
         val q = Dns.parse(packet,n) ?: return
-        val blocked = q.name?.takeIf(lists.rules::blocks)
-        Activity.add(c,blocked)
-        if(blocked!=null) return write(Dns.reply(q,Dns.blocked(q)))
+        val blocked = q.name?.let(lists.rules::blocks)==true
+        Activity.add(c,q.name,blocked)
+        if(blocked) return write(Dns.reply(q,Dns.blocked(q)))
 
         // No cancel signal: one signal keeps only its last listener, and stop() already drops late answers.
         DnsResolver.getInstance().rawQuery(null,q.payload(),DnsResolver.FLAG_EMPTY,direct,null,object:DnsResolver.Callback<ByteArray> {
