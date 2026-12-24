@@ -34,6 +34,8 @@ object Tuning {
 
 // Local: a backup restored on another phone has no VPN consent there.
 fun Context.on() = local.getBoolean("on",false)
+// Android's VPN consent was given once, so Loq is listed in Android's VPN settings.
+fun Context.granted() = local.getBoolean("granted",false)
 fun Context.chosen():Set<Source> = prefs.getStringSet("lists",null)?.let { ids -> Source.entries.filterTo(mutableSetOf()) { it.id in ids } }
     ?: Source.entries.filterTo(mutableSetOf()) { it.default }
 fun Context.allowed():Set<String> = prefs.getStringSet("allowed",null) ?: emptySet()

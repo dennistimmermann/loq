@@ -11,7 +11,9 @@ import android.system.OsConstants
 fun turn(c:Context, on:Boolean):Intent? {
     if(on) VpnService.prepare(c)?.let { return it }
 
-    c.local.edit().putBoolean("on",on).apply()
+    c.local.edit().putBoolean("on",on).apply {
+        if(on) putBoolean("granted",true)
+    }.apply()
     c.startService(Intent(c,Filter::class.java))
     return null
 }

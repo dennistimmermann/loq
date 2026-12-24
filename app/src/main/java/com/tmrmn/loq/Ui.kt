@@ -191,10 +191,10 @@ fun Title(text:String) = Text(text,style=MaterialTheme.typography.titleMedium)
 private fun Summary(text:String?):(@Composable ()->Unit)? = text?.let { { Text(it) } }
 
 @Composable
-fun Item(shapes:ListItemShapes, icon:Int?, title:String, summary:String?=null, onClick:(()->Unit)?=null, trailing:(@Composable ()->Unit)?=null) {
+fun Item(shapes:ListItemShapes, icon:Int?, title:String, summary:String?=null, onClick:(()->Unit)?=null, trailing:(@Composable ()->Unit)?=null, enabled:Boolean=true) {
     val leading:(@Composable ()->Unit)? = icon?.let { { Glyph(it) } }
     if(onClick==null) SegmentedListItem(shapes,leadingContent=leading,supportingContent=Summary(summary),trailingContent=trailing,colors=rowColors()) { Title(title) }
-    else SegmentedListItem(onClick,shapes,leadingContent=leading,supportingContent=Summary(summary),trailingContent=trailing,colors=rowColors()) { Title(title) }
+    else SegmentedListItem(onClick,shapes,enabled=enabled,leadingContent=leading,supportingContent=Summary(summary),trailingContent=trailing,colors=rowColors()) { Title(title) }
 }
 
 // A row that opens another page.

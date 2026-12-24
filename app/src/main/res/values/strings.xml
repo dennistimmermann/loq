@@ -27,6 +27,7 @@
  <string name="domains">Your domains</string>
  <string name="domains_summary">Allowed %2$d, blocked %3$d</string>
  <string name="always_on">Always-on VPN</string>
+ <string name="always_on_later">Available once you have turned on %1$s</string>
  <string name="about">About</string>
  <string name="version_summary">Version %1$s</string>
 
