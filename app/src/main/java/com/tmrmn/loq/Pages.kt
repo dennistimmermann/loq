@@ -39,7 +39,7 @@ fun AlwaysOnPage() {
 
 // "just now" under a minute, where Android would say "0 minutes ago".
 @Composable
-private fun ago(ms:Long) = if(System.currentTimeMillis()-ms<DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.just_now) else DateUtils.getRelativeTimeSpanString(ms).toString()
+fun ago(ms:Long) = if(System.currentTimeMillis()-ms<DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.just_now) else DateUtils.getRelativeTimeSpanString(ms).toString()
 
 // "Filter lists": a switch per list, with what was last downloaded.
 @Composable

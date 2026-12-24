@@ -35,6 +35,11 @@
  <string name="always_step_on">Turn on Always-on VPN</string>
  <string name="always_step_block">Leave “Block connections without VPN” off: %1$s only carries DNS, so it would cut off the internet</string>
  <string name="about">About</string>
+ <string name="activity">Activity</string>
+ <plurals name="activity_summary">
+  <item quantity="one">%1$,d blocked today</item>
+  <item quantity="other">%1$,d blocked today</item>
+ </plurals>
  <string name="version_summary">Version %1$s</string>
 
  <string name="not_downloaded">Not downloaded yet</string>
@@ -53,6 +58,16 @@
  <string name="add">Add</string>
  <string name="remove">Remove %2$s</string>
  <string name="invalid">Not a domain name</string>
+
+ <plurals name="activity_today">
+  <item quantity="one">%1$,d blocked of %2$,d lookup today (%3$d %%)</item>
+  <item quantity="other">%1$,d blocked of %2$,d lookups today (%3$d %%)</item>
+ </plurals>
+ <string name="activity_off">%1$s is off, so it isn’t checking lookups.</string>
+ <string name="recent">Recently blocked</string>
+ <string name="recent_note">Tap a name to allow it. Names stay in memory and are never stored.</string>
+ <string name="nothing_blocked">Nothing blocked yet</string>
+ <string name="top">Top blocked</string>
 
  <string name="version">Version</string>
  <string name="version_build">%1$s · Build %2$d</string>

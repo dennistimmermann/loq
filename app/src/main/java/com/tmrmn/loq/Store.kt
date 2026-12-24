@@ -30,6 +30,10 @@ object Tuning {
     const val timeout = 30_000 // ms, connect and read of a list download
     // shortcut: answers above it are truncated and the lookup fails (no TCP); 8 KiB is Android's resolver buffer.
     const val mtu = 8192
+    const val recent = 100 // blocked names kept in memory for the Activity page
+    const val top = 1000 // distinct blocked names counted in memory
+    const val ranked = 10 // most blocked names shown
+    const val redraw = 500L // ms, at most this often Activity saves its counts and pages redraw
 }
 
 // Local: a backup restored on another phone has no VPN consent there.

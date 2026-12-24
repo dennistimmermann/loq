@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
-// The main page: notices for what goes around Loq, the main switch, then the lists, your domains, always-on and About.
+// The main page: notices for what goes around Loq, the main switch, then activity, the lists, your domains, always-on and About.
 @Composable
 fun Settings() {
     val c = context()
@@ -20,6 +20,7 @@ fun Settings() {
     val listed = c.granted()
     val lists = c.chosen()
     val domains = lists.sumOf { c.count(it) }
+    val blocks = Activity.read(c).blocks
 
     Screen(string(R.string.app_name)) {
         if(strict) item {
@@ -37,6 +38,7 @@ fun Settings() {
                 }
             }
         }
+        item { Section(null,{ Link(it,R.drawable.ic_visibility_off,string(R.string.activity),pluralStringResource(R.plurals.activity_summary,blocks,blocks),Page.Activity) }) }
         item {
             Section(null,
                 { Link(it,R.drawable.ic_shield,string(R.string.lists),pluralStringResource(R.plurals.lists_summary,lists.size,lists.size,domains),Page.Lists) },

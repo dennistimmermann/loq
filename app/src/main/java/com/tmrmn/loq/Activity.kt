@@ -1,0 +1,72 @@
+package com.tmrmn.loq
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import java.time.LocalDate
+
+// Today's counts, the last blocked names and the most blocked ones. Plain Kotlin, so it is tested without Android.
+class Tally(var day:Long=0, var lookups:Int=0, var blocks:Int=0) {
+    // Newest first: name and time (ms).
+    val recent = ArrayDeque<Pair<String,Long>>()
+    val top = HashMap<String,Int>()
+
+    // A new local day starts the counts from 0; the names stay.
+    fun roll(today:Long) {
+        if(today==day) return
+
+        day = today
+        lookups = 0
+        blocks = 0
+    }
+
+    // blocked is the name when it was blocked, null when the lookup was passed on.
+    fun add(blocked:String?, time:Long, today:Long) {
+        roll(today)
+        lookups++
+        if(blocked==null) return
+
+        blocks++
+        recent.addFirst(blocked to time)
+        if(recent.size>Tuning.recent) recent.removeLast()
+        // When full, the least blocked name makes room, so new ones can still rise.
+        if(blocked !in top && top.size>=Tuning.top) top.remove(top.minBy { it.value }.key)
+        top.merge(blocked,1,Int::plus)
+    }
+
+    fun copy() = Tally(day,lookups,blocks).also { it.recent += recent; it.top += top }
+}
+
+// Fed by the Relay for every lookup. Only the counts go to local, so they survive restarts; the names stay in memory,
+// as the consent promises they are never stored.
+object Activity {
+    private var tally:Tally? = null
+    private var pending = false
+    private val main = Handler(Looper.getMainLooper())
+
+    // Local days, so the counts reset at local midnight.
+    private fun today() = LocalDate.now().toEpochDay()
+
+    private fun tally(c:Context) = tally ?: c.local.run { Tally(getLong("day",0),getInt("lookups",0),getInt("blocks",0)) }.also { tally = it }
+
+    @Synchronized fun add(c:Context, blocked:String?) {
+        tally(c).add(blocked,System.currentTimeMillis(),today())
+        if(pending) return
+
+        pending = true
+        main.postDelayed({ save(c) },Tuning.redraw)
+    }
+
+    // At most every Tuning.redraw, on the main thread: the counts are written and pages redraw.
+    private fun save(c:Context) {
+        val t = synchronized(this) {
+            pending = false
+            tally!!.copy()
+        }
+        c.local.edit().putLong("day",t.day).putInt("lookups",t.lookups).putInt("blocks",t.blocks).apply()
+        tick.intValue++
+    }
+
+    // For pages, rolled over to today.
+    @Synchronized fun read(c:Context) = tally(c).apply { roll(today()) }.copy()
+}

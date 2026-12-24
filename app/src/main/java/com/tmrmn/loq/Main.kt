@@ -64,6 +64,7 @@ private fun App() {
                 Page.AlwaysOn -> AlwaysOnPage()
                 Page.About -> AboutPage()
                 Page.Agree -> AgreePage()
+                Page.Activity -> ActivityPage()
             }
         } } }
     }

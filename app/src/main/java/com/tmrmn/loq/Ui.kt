@@ -45,7 +45,7 @@ fun context():Context {
 }
 
 // Every screen; Agree is the disclosure before Android's VPN dialog (Consent.kt).
-enum class Page { Settings, Lists, Domains, AlwaysOn, About, Agree }
+enum class Page { Settings, Lists, Domains, AlwaysOn, About, Agree, Activity }
 
 class Nav(private val stack:MutableState<List<Page>>) {
     val page get() = stack.value.last()

@@ -1,5 +1,6 @@
 package com.tmrmn.loq
 
+import android.content.Context
 import android.net.DnsResolver
 import android.os.ParcelFileDescriptor
 import android.system.ErrnoException
@@ -12,7 +13,7 @@ import java.util.concurrent.Executor
 
 // The tunnel loop of one session: answers blocked names itself and hands the rest to Android's resolver, on
 // Loq's own default network (the real one, as Loq is outside its VPN).
-class Relay(tun:ParcelFileDescriptor, private val lists:Lists) {
+class Relay(private val c:Context, tun:ParcelFileDescriptor, private val lists:Lists) {
     private val fd = tun.fileDescriptor
     // Closing the tunnel doesn't wake a poll, so stop() writes to this pipe.
     private val wake = Os.pipe()
@@ -46,7 +47,9 @@ class Relay(tun:ParcelFileDescriptor, private val lists:Lists) {
 
     private fun handle(packet:ByteArray, n:Int) {
         val q = Dns.parse(packet,n) ?: return
-        if(q.name!=null && lists.rules.blocks(q.name)) return write(Dns.reply(q,Dns.blocked(q)))
+        val blocked = q.name?.takeIf(lists.rules::blocks)
+        Activity.add(c,blocked)
+        if(blocked!=null) return write(Dns.reply(q,Dns.blocked(q)))
 
         // No cancel signal: one signal keeps only its last listener, and stop() already drops late answers.
         DnsResolver.getInstance().rawQuery(null,q.payload(),DnsResolver.FLAG_EMPTY,direct,null,object:DnsResolver.Callback<ByteArray> {

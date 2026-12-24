@@ -56,7 +56,7 @@ class Filter:VpnService() {
             .setMetered(false).setMtu(Tuning.mtu).establish()
         if(tun==null) return off()
 
-        lists = Lists(this).also { relay = Relay(tun!!,it) }
+        lists = Lists(this).also { relay = Relay(this,tun!!,it) }
         // Pages read always-on and lockdown from the running service.
         tick.intValue++
     }
