@@ -34,8 +34,8 @@ class Tally(var day:Long=0, val lookups:IntArray=IntArray(24), val blocks:IntArr
         lookups[hour]++
         if(name==null) return
 
-        // A name asked again at once (A, then AAAA) stays one row.
-        if(name!=latest.firstOrNull()?.name) {
+        // A name asked again at once (A, then AAAA) stays one row; reverse lookups (an address's name) mean nothing to a person.
+        if(name!=latest.firstOrNull()?.name && !name.endsWith(".arpa")) {
             latest.addFirst(Lookup(name,blocked,++serial))
             if(latest.size>Tuning.latest) latest.removeLast()
         }

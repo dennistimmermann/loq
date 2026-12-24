@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -98,9 +99,9 @@ fun Redaction(rows:List<Lookup>, mood:Mood, blank:String, modifier:Modifier=Modi
                 val name = name(row.name)
                 val alpha = ((height-y)/fade).coerceIn(0f,1f)
                 val struck = if(!row.blocked) 0f else if(i<arrived) stroke else 1f
-                // A struck name is gone under the marker.
-                if(struck<1f) drawText(name,ink,Offset(72f,y-name.size.height/2f),alpha)
+                // Blocked names are the interesting ones: highlighted by the marker and readable on it; allowed ones step back.
                 if(struck>0f) marker(pen,64f,64+(name.size.width+12)*struck,y,19f,alpha)
+                drawText(name,if(row.blocked) lerp(ink,Brand.ground,struck) else ink,Offset(72f,y-name.size.height/2f),if(row.blocked) alpha else alpha*.55f)
             }
 
             if(mood!=Mood.Alert) drawPath(Path().apply { moveTo(36f,first-9); lineTo(47f,first); lineTo(36f,first+9); close() },pen)
