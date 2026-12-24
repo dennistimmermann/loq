@@ -1,9 +1,13 @@
 package com.tmrmn.loq
 
 import android.content.Context
+import android.content.SharedPreferences
 
 // The settings, all that Android's backup takes (res/xml/data_extraction_rules.xml); local holds what belongs to this phone.
-val Context.prefs get() = getSharedPreferences("loq",0)
+val Context.prefs:SharedPreferences get() {
+    tick.intValue // so whatever a page reads here, it reads again on a change
+    return getSharedPreferences("loq",0)
+}
 val Context.local get() = getSharedPreferences("local",0)
 
 // The lists Loq can download; each entry also blocks its subdomains (Domains).

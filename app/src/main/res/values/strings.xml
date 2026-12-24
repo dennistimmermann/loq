@@ -1,4 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+ <!-- %1$s in any text is the name. -->
  <string name="app_name" translatable="false">Loq</string>
+ <string name="apache" translatable="false">Apache License 2.0</string>
+ <string name="mit" translatable="false">MIT License</string>
+ <string name="gpl" translatable="false">GNU General Public License v3.0</string>
+ <string name="notice_symbols" translatable="false">Material Symbols</string>
+ <string name="notice_symbols_text" translatable="false">Copyright Google LLC\n\n%1$s’s icons are Material Symbols (Outlined), unchanged.</string>
+ <string name="notice_androidx" translatable="false">AndroidX and Jetpack Compose</string>
+ <string name="notice_androidx_text" translatable="false">Copyright The Android Open Source Project</string>
+ <string name="notice_kotlin" translatable="false">Kotlin</string>
+ <string name="notice_kotlin_text" translatable="false">Copyright JetBrains s.r.o. and Kotlin Programming Language contributors</string>
+
+ <string name="use">Use %1$s</string>
+ <string name="strict_title">Private DNS goes around %1$s</string>
+ <string name="strict_text">Android’s Private DNS is set to a provider, which sends every lookup past %1$s. Set it to Automatic or Off.</string>
+ <string name="open_network">Open network settings</string>
+ <string name="lockdown_title">Connections are blocked</string>
+ <string name="lockdown_text">“Block connections without VPN” is on for %1$s, which cuts off everything but DNS. Turn it off in Android’s VPN settings.</string>
+ <string name="open_vpn">Open VPN settings</string>
+ <string name="lists">Filter lists</string>
+ <plurals name="lists_summary">
+  <item quantity="one">%1$d list, %2$,d domains</item>
+  <item quantity="other">%1$d lists, %2$,d domains</item>
+ </plurals>
+ <string name="domains">Your domains</string>
+ <string name="domains_summary">Allowed %2$d, blocked %3$d</string>
+ <string name="always_on">Always-on VPN</string>
+ <string name="about">About</string>
+ <string name="version_summary">Version %1$s</string>
+
+ <string name="not_downloaded">Not downloaded yet</string>
+ <string name="list_summary">%2$,d domains, updated %3$s</string>
+
+ <string name="domains_note">Each domain counts with its subdomains. Allowed domains win over every list.</string>
+ <string name="allowed">Allowed</string>
+ <string name="blocked">Blocked</string>
+ <string name="example">example.com</string>
+ <string name="add">Add</string>
+ <string name="remove">Remove %2$s</string>
+ <string name="invalid">Not a domain name</string>
+
+ <string name="version">Version</string>
+ <string name="version_build">%1$s · Build %2$d</string>
+ <string name="made_by">Made by tmrmn</string>
+ <string name="sources">Filter lists</string>
+ <string name="source_summary">%2$s · %3$s</string>
+ <string name="around">Apps and browsers with their own encrypted DNS, such as a custom secure DNS provider in Chrome or DNS over HTTPS in Firefox, go around %1$s.</string>
+ <string name="acknowledgements">Acknowledgements</string>
+ <string name="close">Close</string>
+
+ <string name="agree_title">Turn on %1$s</string>
+ <string name="agree_text">%1$s blocks trackers and malware by checking the domain names apps look up, here on the phone.</string>
+ <string name="uses">%1$s uses the VPN to</string>
+ <string name="sees">See every domain name apps on this phone look up and check it against your lists</string>
+ <string name="answers">Stop lookups of blocked names, and pass the rest on to your network’s own DNS, as Android would without %1$s</string>
+ <string name="never">%1$s never</string>
+ <string name="keeps">Stores the names apps look up, or sends them anywhere else</string>
+ <string name="offline">Connects to the internet itself, other than to download the lists you choose from their sites: GitHub for StevenBlack and HaGeZi, oisd.nl for OISD</string>
+ <string name="agree_hint">Next, Android asks you to allow a VPN. %1$s uses it only for DNS: the rest of your traffic doesn’t go through it.</string>
+ <string name="agree_continue">Agree and continue</string>
+ <string name="not_now">Not now</string>
+
+ <string name="on">On</string>
+ <string name="off">Off</string>
+ <string name="back">Back</string>
 </resources>
