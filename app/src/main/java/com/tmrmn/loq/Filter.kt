@@ -53,7 +53,7 @@ class Filter:VpnService() {
         if(tun!=null) return
 
         tun = establish() ?: return off()
-        lists = Lists(this).also { relay = Relay(tun!!,it) }
+        lists = Lists(this).also { relay = Relay(this,tun!!,it) }
         // Pages read always-on and lockdown from the running service.
         tick.intValue++
         Toggle.refresh(this)
@@ -79,7 +79,7 @@ class Filter:VpnService() {
 
         val next = establish() ?: return off()
         relay?.stop()
-        relay = Relay(next,lists!!)
+        relay = Relay(this,next,lists!!)
         tun?.close()
         tun = next
     }
