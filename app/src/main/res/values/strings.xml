@@ -79,7 +79,7 @@
  <string name="activity_off">%1$s is off, so it isn’t checking lookups.</string>
  <string name="recent">Recently blocked</string>
  <string name="recent_note">Tap a name to allow it. Names stay in memory and are never stored.</string>
- <string name="nothing_blocked">Nothing blocked yet</string>
+ <string name="nothing_blocked">Nothing blocked since %1$s last started</string>
  <string name="top">Top blocked</string>
  <string name="blocked_today">blocked today</string>
 
