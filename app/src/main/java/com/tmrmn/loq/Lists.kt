@@ -14,13 +14,16 @@ class Lists(private val c:Context):SharedPreferences.OnSharedPreferenceChangeLis
     // Loaded before the Relay starts, so the first lookups are already filtered.
     @Volatile var rules = load()
         private set
-    private val refreshing = downloads.scheduleWithFixedDelay(::refresh,0,Tuning.retry,TimeUnit.MILLISECONDS)
+    private val refreshing = downloads.scheduleWithFixedDelay({ refresh() },0,Tuning.retry,TimeUnit.MILLISECONDS)
 
     companion object {
         // Shared by every session, so an old session's download never writes the same file as a new one's.
         private val downloads = Executors.newSingleThreadScheduledExecutor()
         // Apart from downloads, so a changed list or domain takes effect at once.
         private val builds = Executors.newSingleThreadExecutor()
+        // While "Update now" runs, for the Lists page.
+        @Volatile var busy = false
+            private set
     }
 
     init {
@@ -37,12 +40,23 @@ class Lists(private val c:Context):SharedPreferences.OnSharedPreferenceChangeLis
         if(key !in setOf("lists","allowed","blocked")) return
 
         builds.execute { rules = load() }
-        if(key=="lists") downloads.execute(::refresh)
+        if(key=="lists") downloads.execute { refresh() }
     }
 
-    // Downloads every list not fetched within Tuning.refresh, which includes newly chosen ones and failed ones.
-    private fun refresh() {
-        val stale = c.chosen().filter { System.currentTimeMillis()-c.updated(it)>=Tuning.refresh }
+    // "Update now": every chosen list, whatever its age.
+    fun reload() {
+        busy = true
+        tick.intValue++
+        downloads.execute {
+            refresh(true)
+            busy = false
+            tick.intValue++
+        }
+    }
+
+    // Downloads every list not fetched within Tuning.refresh, which includes newly chosen ones and failed ones, or all.
+    private fun refresh(all:Boolean=false) {
+        val stale = c.chosen().filter { all || System.currentTimeMillis()-c.updated(it)>=Tuning.refresh }
         if(stale.map(::download).any { it }) builds.execute { rules = load() }
     }
 

@@ -37,6 +37,10 @@ fun AlwaysOnPage() {
     }
 }
 
+// "just now" under a minute, where Android would say "0 minutes ago".
+@Composable
+private fun ago(ms:Long) = if(System.currentTimeMillis()-ms<DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.just_now) else DateUtils.getRelativeTimeSpanString(ms).toString()
+
 // "Filter lists": a switch per list, with what was last downloaded.
 @Composable
 fun ListsPage() {
@@ -49,9 +53,21 @@ fun ListsPage() {
         item {
             Section(null,*Source.entries.map { s -> @Composable { shapes:ListItemShapes ->
                 val updated = c.updated(s)
-                val summary = if(updated==0L) string(R.string.not_downloaded) else string(R.string.list_summary,c.count(s),DateUtils.getRelativeTimeSpanString(updated))
+                val summary = if(updated==0L) string(R.string.not_downloaded) else string(R.string.list_summary,c.count(s),ago(updated))
                 SwitchRow(shapes,s.title,s in chosen,summary) { set(s,it) }
             } }.toTypedArray())
+        }
+        item {
+            // The chosen lists' total and the oldest update, so a reload shows at once.
+            val total = chosen.sumOf { c.count(it) }
+            val oldest = chosen.minOfOrNull { c.updated(it) } ?: 0L
+            val summary = when {
+                Lists.busy -> string(R.string.updating)
+                oldest==0L -> string(R.string.total_new,total)
+                else -> string(R.string.total,total,ago(oldest))
+            }
+            val live = Filter.live
+            Section(null,{ Item(it,R.drawable.ic_refresh,string(if(live==null) R.string.update_off else R.string.update),summary,{ live?.reload() },enabled=live!=null && !Lists.busy) })
         }
     }
 }

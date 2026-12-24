@@ -39,6 +39,12 @@
 
  <string name="not_downloaded">Not downloaded yet</string>
  <string name="list_summary">%2$,d domains, updated %3$s</string>
+ <string name="update">Update now</string>
+ <string name="update_off">Turn on %1$s to update</string>
+ <string name="updating">Updating…</string>
+ <string name="just_now">just now</string>
+ <string name="total">%2$,d domains in total, updated %3$s</string>
+ <string name="total_new">%2$,d domains in total</string>
 
  <string name="domains_note">Each domain counts with its subdomains. Allowed domains win over every list.</string>
  <string name="allowed">Allowed</string>

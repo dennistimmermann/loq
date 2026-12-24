@@ -81,6 +81,8 @@ class Filter:VpnService() {
         stop()
     }
 
+    fun reload() = lists?.reload()
+
     // Another VPN took the slot.
     override fun onRevoke() = off()
 
