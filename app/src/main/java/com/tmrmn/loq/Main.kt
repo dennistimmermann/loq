@@ -61,6 +61,7 @@ private fun App() {
                 Page.Settings -> Settings()
                 Page.Lists -> ListsPage()
                 Page.Domains -> DomainsPage()
+                Page.Excluded -> ExcludedPage()
                 Page.AlwaysOn -> AlwaysOnPage()
                 Page.About -> AboutPage()
                 Page.Agree -> AgreePage()

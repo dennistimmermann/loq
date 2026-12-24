@@ -26,6 +26,12 @@
  </plurals>
  <string name="domains">Your domains</string>
  <string name="domains_summary">Allowed %2$d, blocked %3$d</string>
+ <string name="excluded">Excluded apps</string>
+ <string name="none">None</string>
+ <plurals name="apps">
+  <item quantity="one">%d app</item>
+  <item quantity="other">%d apps</item>
+ </plurals>
  <string name="always_on">Always-on VPN</string>
  <string name="always_on_later">Available once you have turned on %1$s</string>
  <string name="always_text">With Always-on VPN, Android starts %1$s with the phone and again whenever it stops. Android doesn’t let apps open their own VPN page, so it takes a few taps in Android’s VPN settings.</string>
@@ -53,6 +59,11 @@
  <string name="add">Add</string>
  <string name="remove">Remove %2$s</string>
  <string name="invalid">Not a domain name</string>
+
+ <string name="excluded_note">%1$s doesn’t filter the lookups of these apps. Exclude apps that break while %1$s is on.</string>
+ <string name="search_apps">Search apps</string>
+ <string name="clear_search">Clear search</string>
+ <string name="no_apps">No apps found</string>
 
  <string name="version">Version</string>
  <string name="version_build">%1$s · Build %2$d</string>

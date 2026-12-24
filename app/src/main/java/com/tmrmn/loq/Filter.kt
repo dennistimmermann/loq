@@ -2,6 +2,8 @@ package com.tmrmn.loq
 
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.net.VpnService
 import android.os.ParcelFileDescriptor
 import android.system.OsConstants
@@ -23,6 +25,8 @@ class Filter:VpnService() {
     private var tun:ParcelFileDescriptor? = null
     private var lists:Lists? = null
     private var relay:Relay? = null
+    // Kept in a field: SharedPreferences holds listeners weakly.
+    private val changed = SharedPreferences.OnSharedPreferenceChangeListener { _,key -> if(key=="excluded") swap() }
 
     companion object {
         // 192.0.2.0/24 is reserved for documentation, so it can't clash with a real network.
@@ -34,6 +38,7 @@ class Filter:VpnService() {
     override fun onCreate() {
         super.onCreate()
         live = this
+        prefs.registerOnSharedPreferenceChangeListener(changed)
     }
 
     override fun onStartCommand(intent:Intent?, flags:Int, id:Int):Int {
@@ -47,18 +52,36 @@ class Filter:VpnService() {
     private fun start() {
         if(tun!=null) return
 
-        // Null when the consent was revoked meanwhile.
-        tun = Builder().setSession(getString(R.string.app_name)).addAddress(address,32).addDnsServer(server).addRoute(server,32)
+        tun = establish() ?: return off()
+        lists = Lists(this).also { relay = Relay(tun!!,it) }
+        // Pages read always-on and lockdown from the running service.
+        tick.intValue++
+        Toggle.refresh(this)
+    }
+
+    // Null when the consent was revoked meanwhile.
+    private fun establish():ParcelFileDescriptor? {
+        val b = Builder().setSession(getString(R.string.app_name)).addAddress(address,32).addDnsServer(server).addRoute(server,32)
             // AAAA questions travel over IPv4; without this Android would block IPv6 entirely.
             .allowFamily(OsConstants.AF_INET6)
             // Loq's own lookups and downloads go around the tunnel, so they need no protect().
             .addDisallowedApplication(packageName)
-            .setMetered(false).setMtu(Tuning.mtu).establish()
-        if(tun==null) return off()
+            .setMetered(false).setMtu(Tuning.mtu)
+        // An uninstalled app throws; it has no lookups to exclude.
+        excluded().forEach { try { b.addDisallowedApplication(it) } catch(e:PackageManager.NameNotFoundException) {} }
+        return b.establish()
+    }
 
-        lists = Lists(this).also { relay = Relay(tun!!,it) }
-        // Pages read always-on and lockdown from the running service.
-        tick.intValue++
+    // Excluded apps changed: the new tunnel takes over from the old one, so lookups keep working; only those in flight are
+    // dropped and retried by the asker.
+    private fun swap() {
+        if(tun==null) return
+
+        val next = establish() ?: return off()
+        relay?.stop()
+        relay = Relay(next,lists!!)
+        tun?.close()
+        tun = next
     }
 
     private fun stop() {
@@ -87,7 +110,9 @@ class Filter:VpnService() {
     override fun onRevoke() = off()
 
     override fun onDestroy() {
+        prefs.unregisterOnSharedPreferenceChangeListener(changed)
         tick.intValue++
+        Toggle.refresh(this)
         close()
         live = null
         super.onDestroy()

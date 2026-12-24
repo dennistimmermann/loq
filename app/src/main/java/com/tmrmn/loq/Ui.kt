@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 // Bumped by Main on any preference change and on resume. prefs reads it, and so does context(), for Setup: composables that
@@ -45,7 +46,7 @@ fun context():Context {
 }
 
 // Every screen; Agree is the disclosure before Android's VPN dialog (Consent.kt).
-enum class Page { Settings, Lists, Domains, AlwaysOn, About, Agree }
+enum class Page { Settings, Lists, Domains, Excluded, AlwaysOn, About, Agree }
 
 class Nav(private val stack:MutableState<List<Page>>) {
     val page get() = stack.value.last()
@@ -105,7 +106,7 @@ private val collapsed = 56.dp
 
 // A page with a collapsing large title and a back arrow when there is a page to go back to.
 @Composable
-fun Screen(title:String, content:LazyListScope.()->Unit) {
+fun Screen(title:String, gap:Dp=12.dp, content:LazyListScope.()->Unit) {
     val nav = LocalNav.current
     val list = rememberLazyListState()
     // Like Android's Settings, a sub-page opens with its title collapsed; pulling down expands it.
@@ -146,7 +147,7 @@ fun Screen(title:String, content:LazyListScope.()->Unit) {
             // Side insets too: in landscape Android's bar sits at the side.
             contentPadding = PaddingValues(padding.calculateStartPadding(dir)+16.dp,padding.calculateTopPadding(),
                 padding.calculateEndPadding(dir)+16.dp,padding.calculateBottomPadding()+40.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(gap),
             content = content,
         )
     }

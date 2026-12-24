@@ -40,6 +40,8 @@ fun Context.chosen():Set<Source> = prefs.getStringSet("lists",null)?.let { ids -
     ?: Source.entries.filterTo(mutableSetOf()) { it.default }
 fun Context.allowed():Set<String> = prefs.getStringSet("allowed",null) ?: emptySet()
 fun Context.blocked():Set<String> = prefs.getStringSet("blocked",null) ?: emptySet()
+// Package names whose lookups bypass the tunnel (Filter).
+fun Context.excluded():Set<String> = prefs.getStringSet("excluded",null) ?: emptySet()
 
 // Per downloaded list: its domain count, when it was last fetched (ms) and its ETag.
 fun Context.count(s:Source) = local.getInt(s.id+"Count",0)
