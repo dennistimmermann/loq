@@ -41,14 +41,15 @@ private fun Art(modifier:Modifier, draw:DrawScope.(ColorScheme,Boolean)->Unit) {
     }
 }
 
-// A picture's own clock in seconds, 0 while off: a picture is not a UI transition, so it ignores Android's animator scale.
+// A picture's own clock in seconds: a picture is not a UI transition, so it ignores Android's animator scale. Read it while
+// drawing, so a frame only redraws.
 @Composable
-private fun clock(on:Boolean):Float {
-    var t by remember { mutableFloatStateOf(0f) }
-    if(on) LaunchedEffect(Unit) {
+private fun clock():FloatState {
+    val t = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
         val start = withFrameNanos { it }
-        while(true) withFrameNanos { t = (it-start)/1e9f }
-    } else t = 0f
+        while(true) withFrameNanos { t.floatValue = (it-start)/1e9f }
+    }
     return t
 }
 
@@ -66,15 +67,16 @@ private const val cycle = 4f
 // Android's animations are off, its last frame.
 @Composable
 fun Restart(modifier:Modifier=Modifier) {
-    val still = !ValueAnimator.areAnimatorsEnabled()
-    val s = if(still) 2.5f else clock(true)%cycle
-    fun ramp(from:Float, to:Float) = ((s-from)/(to-from)).coerceIn(0f,1f)
-    val fade = 1-ramp(3.6f,3.9f)
-    val light = ramp(.3f,.7f)*fade
-    val turn = ramp(.8f,1.7f)
-    val shield = ramp(1.7f,1.95f)*fade
+    val time = if(ValueAnimator.areAnimatorsEnabled()) clock() else null
 
     Art(modifier) { colors,dark ->
+        val s = time?.let { it.floatValue%cycle } ?: 2.5f
+        fun ramp(from:Float, to:Float) = ((s-from)/(to-from)).coerceIn(0f,1f)
+        val fade = 1-ramp(3.6f,3.9f)
+        val light = ramp(.3f,.7f)*fade
+        val turn = ramp(.8f,1.7f)
+        val shield = ramp(1.7f,1.95f)*fade
+
         phone(colors,dark,light)
         val ink = colors.onPrimaryContainer
 

@@ -3,6 +3,7 @@ package com.tmrmn.loq
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.runtime.mutableIntStateOf
 import java.time.LocalDate
 
 // Today's counts, the last blocked names and the most blocked ones. Plain Kotlin, so it is tested without Android.
@@ -43,6 +44,8 @@ object Activity {
     private var tally:Tally? = null
     private var pending = false
     private val main = Handler(Looper.getMainLooper())
+    // Bumped on every save and read by read(), so only what shows the counts redraws, not every page as with tick.
+    private val stats = mutableIntStateOf(0)
 
     // Local days, so the counts reset at local midnight.
     private fun today() = LocalDate.now().toEpochDay()
@@ -57,16 +60,19 @@ object Activity {
         main.postDelayed({ save(c) },Tuning.redraw)
     }
 
-    // At most every Tuning.redraw, on the main thread: the counts are written and pages redraw.
+    // At most every Tuning.redraw, on the main thread: the counts are written and what shows them redraws.
     private fun save(c:Context) {
-        val t = synchronized(this) {
+        val (day,lookups,blocks) = synchronized(this) {
             pending = false
-            tally!!.copy()
+            tally!!.run { Triple(day,lookups,blocks) }
         }
-        c.local.edit().putLong("day",t.day).putInt("lookups",t.lookups).putInt("blocks",t.blocks).apply()
-        tick.intValue++
+        c.local.edit().putLong("day",day).putInt("lookups",lookups).putInt("blocks",blocks).apply()
+        stats.intValue++
     }
 
     // For pages, rolled over to today.
-    @Synchronized fun read(c:Context) = tally(c).apply { roll(today()) }.copy()
+    @Synchronized fun read(c:Context):Tally {
+        stats.intValue
+        return tally(c).apply { roll(today()) }.copy()
+    }
 }

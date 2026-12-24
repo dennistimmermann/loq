@@ -57,7 +57,9 @@ class Lists(private val c:Context):SharedPreferences.OnSharedPreferenceChangeLis
     // Downloads every list not fetched within Tuning.refresh, which includes newly chosen ones and failed ones, or all.
     private fun refresh(all:Boolean=false) {
         val stale = c.chosen().filter { all || System.currentTimeMillis()-c.updated(it)>=Tuning.refresh }
-        if(stale.map(::download).any { it }) builds.execute { rules = load() }
+        stale.forEach(::download)
+        // Also when nothing was downloaded: an earlier session's download may have finished since this session loaded.
+        builds.execute { rules = load() }
     }
 
     private fun load():Rules {
@@ -65,33 +67,28 @@ class Lists(private val c:Context):SharedPreferences.OnSharedPreferenceChangeLis
         return Rules(lists+Domains.compile(c.blocked().asSequence()),c.allowed().toSet())
     }
 
-    // True when a new file was written; on failure the previous one stays.
-    private fun download(s:Source):Boolean = try {
+    // On failure the previous file stays.
+    private fun download(s:Source) = try {
         val http = URL(s.url).openConnection() as HttpURLConnection
         http.connectTimeout = Tuning.timeout
         http.readTimeout = Tuning.timeout
         if(file(s).exists()) c.etag(s)?.let { http.setRequestProperty("If-None-Match",it) }
         try {
             when(http.responseCode) {
-                HttpURLConnection.HTTP_NOT_MODIFIED -> {
-                    c.local.edit().putLong(s.id+"Updated",System.currentTimeMillis()).apply()
-                    false
-                }
+                HttpURLConnection.HTTP_NOT_MODIFIED -> c.local.edit().putLong(s.id+"Updated",System.currentTimeMillis()).apply()
                 HttpURLConnection.HTTP_OK -> {
                     val hashes = http.inputStream.bufferedReader().useLines { Domains.compile(Domains.parse(it)) }
                     Domains.write(file(s),hashes)
                     c.local.edit().putInt(s.id+"Count",hashes.size).putLong(s.id+"Updated",System.currentTimeMillis())
                         .putString(s.id+"Etag",http.getHeaderField("ETag")).apply()
-                    true
                 }
-                else -> false
+                else -> {}
             }
         } finally {
             http.disconnect()
         }
     } catch(e:Exception) {
         // Also Domains.write's error; an exception would end the scheduled refresh.
-        false
     }
 
     private fun file(s:Source) = File(c.filesDir,s.id+".bin")

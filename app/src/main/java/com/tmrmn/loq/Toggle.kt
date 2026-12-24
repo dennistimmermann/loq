@@ -1,8 +1,6 @@
 package com.tmrmn.loq
 
 import android.app.PendingIntent
-import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.net.VpnService
@@ -13,11 +11,6 @@ import android.service.quicksettings.TileService
 class Toggle:TileService() {
     // Kept in a field: SharedPreferences holds listeners weakly. Follows the app's switch while shown.
     private val changed = SharedPreferences.OnSharedPreferenceChangeListener { _,key -> if(key=="on") sync() }
-
-    companion object {
-        // Filter calls it when the tunnel comes up or goes down, so a shown tile follows always-on starts and revokes.
-        fun refresh(c:Context) = requestListeningState(c,ComponentName(c,Toggle::class.java))
-    }
 
     override fun onStartListening() {
         local.registerOnSharedPreferenceChangeListener(changed)

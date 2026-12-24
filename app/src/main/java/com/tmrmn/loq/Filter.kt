@@ -56,7 +56,6 @@ class Filter:VpnService() {
         lists = Lists(this).also { relay = Relay(this,tun!!,it) }
         // Pages read always-on and lockdown from the running service.
         tick.intValue++
-        Toggle.refresh(this)
     }
 
     // Null when the consent was revoked meanwhile.
@@ -112,7 +111,6 @@ class Filter:VpnService() {
     override fun onDestroy() {
         prefs.unregisterOnSharedPreferenceChangeListener(changed)
         tick.intValue++
-        Toggle.refresh(this)
         close()
         live = null
         super.onDestroy()
