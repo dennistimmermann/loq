@@ -46,17 +46,6 @@ class TallyTest {
         assertEquals("n5.com",t.recent.last().first)
     }
 
-    // The status card's rows: blocked or not, newest first, a repeated name once, at most Tuning.latest.
-    @Test fun latest() {
-        val t = Tally()
-        t.add("a.com",false,0,0,0)
-        t.add("a.com",false,0,0,0)
-        t.add("ads.com",true,0,0,0)
-        assertEquals(listOf("ads.com" to true,"a.com" to false),t.latest.map { it.name to it.blocked })
-        assertTrue(t.latest[0].serial>t.latest[1].serial)
-        repeat(Tuning.latest+3) { t.add("n$it.com",false,0,0,0) }
-        assertEquals(Tuning.latest,t.copy().latest.size)
-    }
 
     // A full map drops its least blocked name, so the most blocked one stays and a new one gets in.
     @Test fun bound() {

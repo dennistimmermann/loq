@@ -1,9 +1,5 @@
 package com.tmrmn.loq
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -17,12 +13,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -30,16 +24,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import java.time.LocalTime
 import kotlin.math.cos
 import kotlin.math.sin
 
-// Loq's pictures, drawn on a Canvas in the brand's colours on its black ground (Colours.kt): looked-up names are a list,
-// and the marker strikes out the blocked ones. They show what is, so nothing moves unless something happened.
+// Loq's pictures, drawn on a Canvas in the brand's colours on its black ground (Colours.kt). They show what is, so nothing
+// moves unless something happened.
 
 // What a picture shows: Loq at work, off, or kept from working (strict Private DNS, lockdown).
 enum class Mood { On, Off, Alert }
@@ -47,72 +39,6 @@ enum class Mood { On, Off, Alert }
 // A text style sized in a picture's units, which the picture's scale turns into pixels.
 @Composable
 private fun TextStyle.units(size:Float) = with(LocalDensity.current) { copy(fontSize=size.toSp(),lineHeight=TextUnit.Unspecified) }
-
-// How far the marker's ends lean, as in the mark.
-private const val lean = 3f/13
-
-// One stroke of the marker: a bar with leaning ends around y, its foot from left to right.
-fun DrawScope.marker(colour:Color, left:Float, right:Float, y:Float, height:Float, alpha:Float=1f) {
-    val top = height*lean
-    drawPath(Path().apply { moveTo(left,y+height/2); lineTo(left+top,y-height/2); lineTo(right+top,y-height/2); lineTo(right,y+height/2); close() },colour,alpha)
-}
-
-// Units from the top to the first row, between rows, and from the bottom to where a row has faded in.
-private const val first = 30f
-private const val pitch = 26f
-private const val fade = 44f
-
-// The Redacted rows, 360 units wide: lookups as a list of names, the newest on top at the pointer, the blocked ones
-// struck out by the marker; blank says so when there are none. Only an arrival moves it: the list makes room for the new
-// rows and the marker crosses the blocked ones among them, once. Off, the rows are dim; in Alert they are red and the
-// pointer is a warning.
-@Composable
-fun Redaction(rows:List<Lookup>, mood:Mood, blank:String, modifier:Modifier=Modifier) {
-    val text = rememberTextMeasurer()
-    val style = TextStyle(fontFamily=serif).units(17f)
-    val accent = accent()
-    val newest = rows.firstOrNull()?.serial ?: 0
-    // The newest row before the last arrival and now: the rows after the former are the ones arriving.
-    val seen = remember { longArrayOf(newest,newest) }
-    if(seen[1]!=newest) { seen[0] = seen[1]; seen[1] = newest }
-    // Read while drawing, so a frame only redraws; it ends at once while Android's animations are off.
-    val arrival = remember(newest) { Animatable(if(seen[0]==newest) 1f else 0f) }
-    LaunchedEffect(arrival) { arrival.animateTo(1f,tween(Tuning.arrive,easing=LinearEasing)) }
-
-    Canvas(modifier) {
-        val unit = size.width/360
-        val height = size.height/unit
-        val ink = when(mood) { Mood.On -> Brand.name; Mood.Off -> Brand.off; Mood.Alert -> Brand.alert }
-        val pen = if(mood==Mood.On) accent else ink
-        // The first half of an arrival moves the list down, the second strikes out.
-        val arrived = rows.count { it.serial>seen[0] }
-        val down = arrived*(1-FastOutSlowInEasing.transform((arrival.value*2).coerceAtMost(1f)))
-        val stroke = (arrival.value*2-1).coerceAtLeast(0f)
-
-        clipRect { scale(unit,Offset.Zero) {
-            drawRoundRect(Brand.name,Offset(56f,first-14),Size(262f,28f),CornerRadius(8f),alpha=.08f)
-            fun name(name:String) = text.measure(name,style,TextOverflow.Ellipsis,maxLines=1,constraints=Constraints(maxWidth=236))
-            if(rows.isEmpty()) name(blank).let { drawText(it,Brand.dim,Offset(72f,first-it.size.height/2f)) }
-
-            rows.forEachIndexed { i,row ->
-                val y = first+(i-down)*pitch
-                val name = name(row.name)
-                val alpha = ((height-y)/fade).coerceIn(0f,1f)
-                val struck = if(!row.blocked) 0f else if(i<arrived) stroke else 1f
-                // Blocked names are the interesting ones: highlighted by the marker and readable on it; allowed ones step back.
-                if(struck>0f) marker(pen,64f,64+(name.size.width+12)*struck,y,19f,alpha)
-                drawText(name,if(row.blocked) lerp(ink,Brand.ground,struck) else ink,Offset(72f,y-name.size.height/2f),if(row.blocked) alpha else alpha*.55f)
-            }
-
-            if(mood!=Mood.Alert) drawPath(Path().apply { moveTo(36f,first-9); lineTo(47f,first); lineTo(36f,first+9); close() },pen)
-            else {
-                drawCircle(Brand.alert,13f,Offset(38f,first))
-                drawRoundRect(Brand.ground,Offset(36.25f,first-7.5f),Size(3.5f,9f),CornerRadius(1.75f))
-                drawCircle(Brand.ground,2f,Offset(38f,first+5.5f))
-            }
-        } }
-    }
-}
 
 // A page's header picture: a 300 dp square with the rounded ground, drawn in 300 units.
 @Composable

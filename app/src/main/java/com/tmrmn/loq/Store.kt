@@ -34,8 +34,6 @@ object Tuning {
     const val top = 1000 // distinct blocked names counted in memory
     const val ranked = 10 // most blocked names shown
     const val redraw = 500L // ms, at most this often Activity saves its counts and pages redraw
-    const val latest = 6 // lookups kept in memory as the status card's rows
-    const val arrive = 450 // ms, new rows moving in and the marker crossing them; below redraw, so one arrival ends before the next
 }
 
 // Local: a backup restored on another phone has no VPN consent there.

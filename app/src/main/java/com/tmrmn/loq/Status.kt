@@ -14,7 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// The main page's card: the last lookups as the Redacted rows, Loq's state in a word and today's counts; a tap opens
+// The main page's card: Loq's state in a word and today's counts; a tap opens
 // Activity. It reads Activity's own counts, so they redraw only the card.
 @Composable
 fun Status(on:Boolean, alert:Boolean) {
@@ -26,8 +26,7 @@ fun Status(on:Boolean, alert:Boolean) {
 
     Surface({ nav.open(Page.Activity) },Modifier.fillMaxWidth(),shape=RoundedCornerShape(28.dp),color=Brand.ground,contentColor=Brand.name) {
         Column {
-            Redaction(t.latest,mood,string(R.string.nothing_seen),Modifier.fillMaxWidth().aspectRatio(2f))
-            Column(Modifier.padding(24.dp,0.dp,24.dp,20.dp),Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(24.dp,20.dp,24.dp,20.dp),Arrangement.spacedBy(8.dp)) {
                 Row {
                     Text(string(when(mood) { Mood.On -> R.string.protecting; Mood.Off -> R.string.off; Mood.Alert -> R.string.attention }),
                         Modifier.weight(1f).alignByBaseline(),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)

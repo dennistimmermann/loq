@@ -54,7 +54,6 @@
   <item quantity="other">lookups</item>
  </plurals>
  <string name="share">of lookups</string>
- <string name="nothing_seen">No lookups since %1$s started</string>
  <string name="version_summary">Version %1$s</string>
 
  <string name="not_downloaded">Not downloaded yet</string>

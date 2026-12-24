@@ -6,8 +6,6 @@ import android.os.Looper
 import androidx.compose.runtime.mutableIntStateOf
 import java.time.LocalDateTime
 
-// A lookup as the status card shows it; serial rises with every one, so the card knows the new ones.
-class Lookup(val name:String, val blocked:Boolean, val serial:Long)
 
 // Today's counts per local hour, the last lookups, the last blocked names and the most blocked ones. Plain Kotlin, so it is
 // tested without Android.
@@ -16,8 +14,6 @@ class Tally(var day:Long=0, val lookups:IntArray=IntArray(24), val blocks:IntArr
     val recent = ArrayDeque<Pair<String,Long>>()
     val top = HashMap<String,Int>()
     // Newest first: the last lookups, blocked or not, for the status card.
-    val latest = ArrayDeque<Lookup>()
-    private var serial = 0L
 
     // A new local day starts the counts from 0; the names stay.
     fun roll(today:Long) {
@@ -34,11 +30,6 @@ class Tally(var day:Long=0, val lookups:IntArray=IntArray(24), val blocks:IntArr
         lookups[hour]++
         if(name==null) return
 
-        // A name asked again at once (A, then AAAA) stays one row; reverse lookups (an address's name) mean nothing to a person.
-        if(name!=latest.firstOrNull()?.name && !name.endsWith(".arpa")) {
-            latest.addFirst(Lookup(name,blocked,++serial))
-            if(latest.size>Tuning.latest) latest.removeLast()
-        }
         if(!blocked) return
 
         blocks[hour]++
@@ -52,7 +43,7 @@ class Tally(var day:Long=0, val lookups:IntArray=IntArray(24), val blocks:IntArr
     // Blocked of 100 lookups today.
     val percent get() = lookups.sum().let { if(it==0) 0 else blocks.sum()*100/it }
 
-    fun copy() = Tally(day,lookups.copyOf(),blocks.copyOf()).also { it.recent += recent; it.top += top; it.latest += latest }
+    fun copy() = Tally(day,lookups.copyOf(),blocks.copyOf()).also { it.recent += recent; it.top += top }
 }
 
 // Fed by the Relay for every lookup. Only the counts go to local, so they survive restarts; the names stay in memory,
