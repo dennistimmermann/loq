@@ -11,9 +11,10 @@ import androidx.compose.ui.res.colorResource
 object Brand {
     val alert = Color(0xFFFF5C4D) // needs attention
     val ground = Color.Black // behind every picture
+    val card = Color(0xFF3A3E47) // the status card: a shade under the mark's darkest grey, so it sits on the page without cutting a hole in it
     val name = Color.White // looked-up names and text on the ground
-    val note = Color(0xFFB9B9C2) // small text on the ground
-    val dim = Color(0xFF8E8E96) // figures and labels that step back
+    val note = Color(0xFFC6C6CE) // small text on the ground
+    val dim = Color(0xFF9A9AA2) // figures and labels that step back
     val off = Color(0xFF56565C) // names while Loq is off
     val faint = Color(0xFF3A3A3F) // what steps back while Loq is off
 }

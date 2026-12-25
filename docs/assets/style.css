@@ -77,11 +77,11 @@ details li a{color:var(--ink)}
 /* The rem size is for browsers without container units. */
 .app{height:100%;padding:11.4em 1em 0;background:var(--app);color:var(--app-ink);font-size:.61rem;font-size:calc(100cqw/30.9)}
 .app .lockup{display:flex;margin:0 0 .4em .2em;font-size:2.5em}
-.card{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;row-gap:.5em;padding:1.25em 1.5em;border-radius:1.75em;background:#454A54;color:#fff}
+.card{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;row-gap:.5em;padding:1.25em 1.5em;border-radius:1.75em;background:#3A3E47;color:#fff}
 .card b{grid-column:1/3;font-size:1.375em;font-weight:600}
 .card i{justify-self:end;width:3.25em;height:2em;margin:.5em 0;padding:.25em;border-radius:1em;background:var(--silver)}
-.card i::after{content:'';display:block;width:1.5em;height:1.5em;margin-left:auto;border-radius:50%;background:#454A54}
-.card p{font-size:.75em;font-weight:500;line-height:1.33;color:#b9b9c2}
+.card i::after{content:'';display:block;width:1.5em;height:1.5em;margin-left:auto;border-radius:50%;background:#3A3E47}
+.card p{font-size:.75em;font-weight:500;line-height:1.33;color:#c6c6ce}
 .card span{display:block;font:400 3em/1.11 var(--serif);color:#fff}
 .card i + p span{color:var(--silver)}
 .app small{display:block;padding:1.86em .57em .43em;font-size:.875em;font-weight:500;line-height:1.43;color:var(--app-head)}

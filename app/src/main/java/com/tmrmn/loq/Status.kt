@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -36,10 +35,8 @@ fun Status(on:Boolean, alert:Boolean) {
     val ink = if(mood==Mood.Off) Brand.dim else Brand.name
 
     val shape = RoundedCornerShape(28.dp)
-    // The darkest grey of the mark, not black, so the card sits on the page instead of cutting a hole in it.
-    val card = colorResource(R.color.accent_light)
     // A labelled click so TalkBack says where the card leads, now that the switch took the Activity label's place.
-    Surface(Modifier.fillMaxWidth().clip(shape).clickable(onClickLabel=string(R.string.activity)) { nav.open(Page.Activity) },shape=shape,color=card,contentColor=Brand.name) {
+    Surface(Modifier.fillMaxWidth().clip(shape).clickable(onClickLabel=string(R.string.activity)) { nav.open(Page.Activity) },shape=shape,color=Brand.card,contentColor=Brand.name) {
         Column {
             Column(Modifier.padding(24.dp,20.dp,24.dp,20.dp),Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
@@ -52,8 +49,8 @@ fun Status(on:Boolean, alert:Boolean) {
                             else -> nav.open(Page.Agree)
                         }
                     },Modifier.semantics { contentDescription=use },colors=SwitchDefaults.colors(
-                        checkedThumbColor=card,checkedTrackColor=accent(),
-                        uncheckedThumbColor=Brand.dim,uncheckedTrackColor=card,uncheckedBorderColor=Brand.dim))
+                        checkedThumbColor=Brand.card,checkedTrackColor=accent(),
+                        uncheckedThumbColor=Brand.dim,uncheckedTrackColor=Brand.card,uncheckedBorderColor=Brand.dim))
                 }
                 Row {
                     Figure("%,d".format(t.blocks.sum()),string(R.string.blocked_today),when(mood) { Mood.On -> accent(); Mood.Off -> Brand.dim; Mood.Alert -> Brand.alert })
