@@ -216,16 +216,6 @@ fun Link(shapes:ListItemShapes, icon:Int, title:String, summary:String?, page:Pa
     Item(shapes,icon,title,summary,{ nav.open(page) })
 }
 
-// A page's main switch: a large tonal card.
-@Composable
-fun MainSwitch(title:String, on:Boolean, set:(Boolean)->Unit) =
-    Surface(checked=on,onCheckedChange=set,modifier=switch,shape=RoundedCornerShape(28.dp),color=MaterialTheme.colorScheme.primaryContainer) {
-        Row(Modifier.heightIn(min=80.dp).padding(20.dp,16.dp),verticalAlignment=Alignment.CenterVertically) {
-            Text(title,Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
-            Switched(on)
-        }
-    }
-
 @Composable
 fun SwitchRow(shapes:ListItemShapes, title:String, on:Boolean, summary:String?, set:(Boolean)->Unit) =
     SegmentedListItem(on,set,shapes,switch,supportingContent=Summary(summary),trailingContent={ Switched(on) },colors=rowColors()) { Title(title) }

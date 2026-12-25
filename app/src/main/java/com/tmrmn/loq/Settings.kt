@@ -5,13 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
-// The main page: the status card, notices for what goes around Loq, the main switch, Filtering, Connection and About.
+// The main page: the status card, notices for what goes around Loq, Filtering, Connection and About.
 @Composable
 fun Settings() {
     val c = context()
     val nav = LocalNav.current
     val colors = MaterialTheme.colorScheme
-    val start = turnOn()
     val on = c.on()
     val strict = Setup.strict(c)
     val lockdown = Setup.lockdown()
@@ -29,15 +28,6 @@ fun Settings() {
         }
         if(lockdown) item {
             Notice(string(R.string.lockdown_title),string(R.string.lockdown_text),colors.errorContainer,colors.onErrorContainer,string(R.string.open_vpn)) { Setup.vpn(c) }
-        }
-        item {
-            MainSwitch(string(R.string.use),on) {
-                when {
-                    !it -> turn(c,false)
-                    Setup.consented(c) -> start()
-                    else -> nav.open(Page.Agree)
-                }
-            }
         }
         item {
             Section(string(R.string.filtering),

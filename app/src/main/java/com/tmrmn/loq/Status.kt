@@ -4,22 +4,30 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// The main page's card: Loq's state in a word and today's counts; a tap opens
-// Activity. It reads Activity's own counts, so they redraw only the card.
+// The main page's card: Loq's state in a word with the Use Loq switch, and today's counts;
+// a tap opens Activity. It reads Activity's own counts, so they redraw only the card.
 @Composable
 fun Status(on:Boolean, alert:Boolean) {
     val nav = LocalNav.current
-    val t = Activity.read(LocalContext.current)
+    val c = LocalContext.current
+    val start = turnOn()
+    val use = string(R.string.use)
+    val t = Activity.read(c)
     val lookups = t.lookups.sum()
     val mood = when { alert -> Mood.Alert; on -> Mood.On; else -> Mood.Off }
     val ink = if(mood==Mood.Off) Brand.dim else Brand.name
@@ -27,10 +35,18 @@ fun Status(on:Boolean, alert:Boolean) {
     Surface({ nav.open(Page.Activity) },Modifier.fillMaxWidth(),shape=RoundedCornerShape(28.dp),color=Brand.ground,contentColor=Brand.name) {
         Column {
             Column(Modifier.padding(24.dp,20.dp,24.dp,20.dp),Arrangement.spacedBy(8.dp)) {
-                Row {
+                Row(verticalAlignment=Alignment.CenterVertically) {
                     Text(string(when(mood) { Mood.On -> R.string.protecting; Mood.Off -> R.string.off; Mood.Alert -> R.string.attention }),
-                        Modifier.weight(1f).alignByBaseline(),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
-                    Text(string(R.string.activity),Modifier.alignByBaseline(),Brand.note,style=MaterialTheme.typography.labelLarge)
+                        Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
+                    Switch(on,{
+                        when {
+                            !it -> turn(c,false)
+                            Setup.consented(c) -> start()
+                            else -> nav.open(Page.Agree)
+                        }
+                    },Modifier.semantics { contentDescription=use },colors=SwitchDefaults.colors(
+                        checkedThumbColor=Brand.ground,checkedTrackColor=accent(),
+                        uncheckedThumbColor=Brand.dim,uncheckedTrackColor=Brand.ground,uncheckedBorderColor=Brand.dim))
                 }
                 Row {
                     Figure("%,d".format(t.blocks.sum()),string(R.string.blocked_today),when(mood) { Mood.On -> accent(); Mood.Off -> Brand.dim; Mood.Alert -> Brand.alert })
