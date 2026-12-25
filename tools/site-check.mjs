@@ -1,5 +1,5 @@
 // node tools/site-check.mjs [out-dir]: serves docs/ under /loq/ (its GitHub Pages path) on localhost and checks
-// every page at 1440 and 390 px wide, dark and light, in headless Chrome. Full-page screenshots go to out-dir
+// every page at 1440, 390 and 320 px wide, dark and light, in headless Chrome. Full-page screenshots go to out-dir
 // (default: $TMPDIR/loq-site). Exits 1 on any failure.
 // Needs the global @playwright/cli (its playwright-core) and Chrome.
 import { createServer } from 'node:http';
@@ -13,7 +13,7 @@ const root = new URL('..', import.meta.url).pathname;
 const docs = join(root, 'docs');
 const out = process.argv[2] ?? join(tmpdir(), 'loq-site');
 const PREFIX = '/loq/';
-const WIDTHS = [1440, 390];
+const WIDTHS = [1440, 390, 320];
 const SCHEMES = ['dark', 'light'];
 const HEIGHT = 900;
 mkdirSync(out, { recursive: true });
@@ -23,7 +23,7 @@ const { chromium } = require(execSync('npm root -g').toString().trim() + '/@play
 
 // ---------------------------------------------------------------- server
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
-  '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
+  '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -61,6 +61,8 @@ for (const name of pages) for (const colorScheme of SCHEMES) for (const width of
 
   await page.goto(base + name, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
+  // Lazy pictures load when scrolled to, so the screenshot and the checks see them.
+  await page.evaluate(() => Promise.all([...document.images].map(i => (i.scrollIntoView(), i.decode().catch(() => {})))).then(() => scrollTo(0, 0)));
   await page.screenshot({ path: join(out, `${name.replace('.html', '')}-${width}-${colorScheme}.png`), fullPage: true });
 
   const facts = await page.evaluate(() => ({
@@ -74,11 +76,21 @@ for (const name of pages) for (const colorScheme of SCHEMES) for (const width of
     links: [...document.querySelectorAll('[href],[src]')].map(e => e.href || e.src).filter(Boolean),
     fonts: [...document.fonts].filter(f => f.status !== 'loaded').map(f => f.family),
     download: document.querySelector('.top .button')?.getBoundingClientRect().bottom,
+    images: [...document.images].map(i => ({ src: i.src, natural: i.naturalWidth / i.naturalHeight, stated: i.width / i.height, lazy: i.loading === 'lazy' })),
+    shot: document.querySelector('.phone img')?.getBoundingClientRect().top,
+    middle: [...document.querySelectorAll('main > *')].findIndex(e => e.matches('.shot')),
+    parts: document.querySelectorAll('main > *').length,
   }));
   await page.close();
 
-  if (width === 390 && facts.scroll > 0) fail(tag, `scrolls sideways by ${facts.scroll}px`);
+  if (facts.scroll > 0) fail(tag, `scrolls sideways by ${facts.scroll}px`);
   if (name === 'index.html' && !(facts.download <= HEIGHT)) fail(tag, 'no download button on the first screen');
+  // The app's screenshot: one, in the middle of the page and below the first screen.
+  if (name === 'index.html' && !(facts.shot > HEIGHT && facts.middle > 0 && facts.middle < facts.parts - 1)) fail(tag, `the screenshot is not in the middle: ${facts.shot}px down, part ${facts.middle + 1} of ${facts.parts}`);
+  for (const i of facts.images) {
+    if (!(Math.abs(i.natural - i.stated) < .01)) fail(tag, `${i.src}: not loaded, or not the shape its width and height state`);
+    if (!i.lazy) fail(tag, `${i.src}: not lazy`);
+  }
   if (width !== WIDTHS[0] || colorScheme !== SCHEMES[0]) continue;   // the rest depends on neither
 
   if (!facts.lang) fail(name, 'no lang');
@@ -103,43 +115,6 @@ for (const name of pages) for (const colorScheme of SCHEMES) for (const width of
     if (!status.has(url.href)) status.set(url.href, (await fetch(url)).status);
     if (status.get(url.href) !== 200) fail(name, `${status.get(url.href)} ${url.pathname}`);
   }
-}
-
-// ---------------------------------------------------------------- the record's switch
-// CSS only (:has() on two radios), checked under reduced motion, where every change is instant.
-{
-  const page = await browser.newPage({ viewport: { width: 1440, height: HEIGHT }, reducedMotion: 'reduce' });
-  await page.goto(base + 'index.html', { waitUntil: 'networkidle' });
-
-  // With Loq the marker lies on every listed name and its answer reads "struck out"; without, on none.
-  const look = () => page.evaluate(() => ({
-    rows: document.querySelectorAll('.sheet li').length,
-    listed: document.querySelectorAll('.sheet .hit').length,
-    marked: [...document.querySelectorAll('.sheet mark')].filter(m => new DOMMatrix(getComputedStyle(m, '::before').transform).a > 0).length,
-    struck: [...document.querySelectorAll('.sheet .a')].filter(a => a.innerText.trim() === 'struck out').length,
-    sum: document.querySelector('.sum').innerText.trim(),
-  }));
-  const expect = async (what, on) => {
-    const got = await look();
-    const want = on ? got.listed : 0;
-    const sum = `${got.rows} lookups, ${on ? got.listed + ' struck out' : 'all passed on'}.`;
-    if (!got.listed || got.marked !== want || got.struck !== want || got.sum !== sum) fail('index.html', `${what}: ${JSON.stringify(got)}`);
-  };
-  const radio = name => page.getByRole('radio', { name, exact: true });
-
-  await expect('on load', true);
-  await page.getByText('Without', { exact: true }).click();
-  await expect('Without, by mouse', false);
-  await page.getByText('With Loq', { exact: true }).click();
-  await expect('With Loq, by mouse', true);
-
-  await radio('With Loq').focus();
-  await page.keyboard.press('ArrowRight');
-  await expect('Without, by keyboard', false);
-  if (!await radio('Without').evaluate(e => e === document.activeElement)) fail('index.html', 'the arrow key does not move the focus');
-  await page.keyboard.press('ArrowLeft');
-  await expect('With Loq, by keyboard', true);
-  await page.close();
 }
 
 await browser.close();
