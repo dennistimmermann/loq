@@ -38,18 +38,6 @@ class TallyTest {
         assertEquals(0,before.blocks[1])
     }
 
-    // Oldest first from the given time, each name once, kept ones first and in place, at most n.
-    @Test fun since() {
-        val t = Tally()
-        t.add("old.com",true,1,0,0)
-        t.add("a.com",true,5,0,0)
-        t.add("b.com",true,6,0,0)
-        t.add("a.com",true,7,0,0)
-        assertEquals(listOf("a.com","b.com"),t.since(5,emptyList(),6))
-        assertEquals(listOf("z.com","a.com"),t.since(5,listOf("z.com"),2))
-        assertEquals(listOf("b.com","a.com"),t.since(5,listOf("b.com"),6))
-    }
-
     @Test fun ring() {
         val t = Tally()
         repeat(Tuning.recent+5) { t.add("n$it.com",true,it.toLong(),0,0) }

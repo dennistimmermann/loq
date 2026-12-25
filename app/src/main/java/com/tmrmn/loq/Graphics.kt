@@ -1,44 +1,32 @@
 package com.tmrmn.loq
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import java.time.LocalTime
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.tan
 
 // Loq's pictures, drawn on a Canvas in the brand's colours on its black ground (Colours.kt). They show what is, so nothing
 // moves unless something happened.
@@ -127,39 +115,4 @@ fun Hours(t:Tally, on:Boolean, modifier:Modifier=Modifier) {
             if(part>0f) drawRoundRect(blocked,Offset(x,base-maxOf(part,bar)),Size(bar,maxOf(part,bar)),CornerRadius(bar/2))
         }
     }
-}
-
-// Looked-up names on the black ground, one per row, as the website's hero sets them.
-@Composable
-fun Names(modifier:Modifier=Modifier, content:@Composable ColumnScope.()->Unit) =
-    Column(modifier.fillMaxWidth().background(Brand.ground,RoundedCornerShape(28.dp)).padding(16.dp,20.dp),Arrangement.spacedBy(6.dp),content=content)
-
-// A name in the wordmark's face; a blocked one gets the marker behind it, the website's stroke slanted 13°, with the name
-// black on it. progress sweeps the marker in from the left (0 to 1), and only where it has reached is the name black: a
-// copy clipped to it, without semantics of its own. Long names lose their middle.
-@Composable
-fun Marked(name:String, blocked:Boolean, size:TextUnit=24.sp, progress:()->Float={ 1f }) {
-    val label = if(blocked) string(R.string.marked,name) else name
-    val silver = accent()
-    val style = TextStyle(fontFamily=serif,fontSize=size,lineHeight=size*1.25f)
-    val pad = with(LocalDensity.current) { (size*.4f).toDp() }
-    @Composable
-    fun Name(colour:Color, modifier:Modifier=Modifier) =
-        Text(name,modifier.padding(horizontal=pad),colour,style=style,maxLines=1,overflow=TextOverflow.MiddleEllipsis)
-
-    Box(Modifier.clearAndSetSemantics { contentDescription=label }.drawBehind { if(blocked) drawPath(stroke(progress()),silver) }) {
-        Name(if(blocked) Brand.name else Brand.dim)
-        if(blocked) Name(Color.Black,Modifier.drawWithContent { clipPath(stroke(progress())) { this@drawWithContent.drawContent() } })
-    }
-}
-
-private val slant = tan(Math.toRadians(13.0)).toFloat()
-
-// The marker over a share of the box's width, a little lower than the line, like the website's.
-private fun DrawScope.stroke(progress:Float) = Path().apply {
-    val top = size.height*.14f
-    val bottom = size.height*.9f
-    val lean = (bottom-top)*slant/2
-    val right = size.width*progress
-    moveTo(lean,top); lineTo(right+lean,top); lineTo(right-lean,bottom); lineTo(-lean,bottom); close()
 }

@@ -58,6 +58,9 @@ class Nav(private val stack:MutableState<List<Page>>) {
     val page get() = stack.value.last()
     val depth get() = stack.value.size
     val canBack get() = depth>1
+    // Onboarding just turned Loq on, so the status card plays its turning on, once (Status.kt). Not saved: after a rotation
+    // or a relaunch the card shows what is.
+    var arriving = false
     fun open(p:Page) { stack.value += p }
     fun back() { stack.value = stack.value.dropLast(1) }
     // Ends onboarding: the given page becomes the only one.

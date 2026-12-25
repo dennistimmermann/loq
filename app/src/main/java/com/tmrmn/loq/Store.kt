@@ -39,9 +39,9 @@ object Tuning {
     const val top = 1000 // distinct blocked names counted in memory
     const val ranked = 10 // most blocked names shown
     const val redraw = 500L // ms, at most this often Activity saves its counts and pages redraw
-    const val first = 6 // names the onboarding's last page shows
-    const val mark = 400 // ms, the marker sweeping in behind one of them
-    const val stagger = 150 // ms between the sweeps of names that arrive together
+    const val settle = 400 // ms the main page gets to land after onboarding before its card turns on
+    const val turn = 200 // ms, the card's word and figures changing with its switch
+    const val thumb = 120 // ms the switch's thumb takes to the other side, where the haptic comes
 }
 
 // Local: a backup restored on another phone has no VPN consent there.
