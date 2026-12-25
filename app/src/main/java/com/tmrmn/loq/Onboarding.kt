@@ -81,7 +81,8 @@ private fun Arrival(done:()->Unit) {
     if(Arrived.since==0L) Arrived.since = System.currentTimeMillis()
     val names = Activity.read(c).since(Arrived.since,Arrived.names,Tuning.first).also { Arrived.names=it }
     val status = when {
-        feeds.any { c.updated(it.id)>0 } -> R.string.ready_open
+        // No lists chosen (a restored backup): nothing to wait for.
+        feeds.isEmpty() || feeds.any { c.updated(it.id)>0 } -> R.string.ready_open
         feeds.any { c.failed(it.id) } -> R.string.ready_failed
         else -> R.string.ready_wait
     }
