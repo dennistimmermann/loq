@@ -7,13 +7,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import java.time.LocalDateTime
 
 
-// Today's counts per local hour, the last lookups, the last blocked names and the most blocked ones. Plain Kotlin, so it is
+// Today's counts per local hour, the last blocked names and the most blocked ones. Plain Kotlin, so it is
 // tested without Android.
 class Tally(var day:Long=0, val lookups:IntArray=IntArray(24), val blocks:IntArray=IntArray(24)) {
     // Newest first: name and time (ms).
     val recent = ArrayDeque<Pair<String,Long>>()
     val top = HashMap<String,Int>()
-    // Newest first: the last lookups, blocked or not, for the status card.
 
     // A new local day starts the counts from 0; the names stay.
     fun roll(today:Long) {
