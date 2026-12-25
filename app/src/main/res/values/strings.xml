@@ -65,6 +65,11 @@
  <string name="just_now">just now</string>
  <string name="total">%2$,d domains in total, updated %3$s</string>
  <string name="total_new">%2$,d domains in total</string>
+ <string name="list_failed">Couldn’t download this list</string>
+ <string name="list_stale">Couldn’t update, %2$,d domains from %3$s</string>
+ <string name="custom">Your lists</string>
+ <string name="custom_example">https://example.com/list.txt</string>
+ <string name="custom_invalid">Not an https address</string>
 
  <string name="domains_note">Each domain counts with its subdomains. Allowed domains win over every list.</string>
  <string name="allowed">Allowed</string>
@@ -105,7 +110,7 @@
  <string name="answers">Stop lookups of blocked names, and pass the rest on to your network’s own DNS, as Android would without %1$s</string>
  <string name="never">%1$s never</string>
  <string name="keeps">Stores the names apps look up, or sends them anywhere else</string>
- <string name="offline">Connects to the internet itself, other than to download the lists you choose from their sites: GitHub for StevenBlack and HaGeZi, oisd.nl for OISD</string>
+ <string name="offline">Connects to the internet itself, other than to download the lists you choose from their sites: GitHub for StevenBlack and HaGeZi, oisd.nl for OISD, and lists you add from their addresses</string>
  <string name="agree_hint">Next, Android asks you to allow a VPN. %1$s uses it only for DNS: the rest of your traffic doesn’t go through it.</string>
  <string name="agree_continue">Agree and continue</string>
  <string name="not_now">Not now</string>

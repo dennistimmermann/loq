@@ -41,26 +41,41 @@ fun AlwaysOnPage() {
 @Composable
 fun ago(ms:Long) = if(System.currentTimeMillis()-ms<DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.just_now) else DateUtils.getRelativeTimeSpanString(ms).toString()
 
-// "Filter lists": a switch per list, with what was last downloaded.
+// "Filter lists": a switch per list, the lists the user added, each with what was last downloaded.
 @Composable
 fun ListsPage() {
     val c = context()
     val chosen = c.chosen()
+    val custom = c.custom().sorted()
+    val feeds = c.feeds()
     // The whole set is written, so the default becomes explicit on the first change.
     fun set(s:Source, on:Boolean) = c.prefs.edit().putStringSet("lists",(if(on) chosen+s else chosen-s).map { it.id }.toSet()).apply()
 
     Screen(string(R.string.lists)) {
         item {
             Section(string(R.string.choose),*Source.entries.map { s -> @Composable { shapes:ListItemShapes ->
-                val updated = c.updated(s)
-                val summary = if(updated==0L) string(R.string.not_downloaded) else string(R.string.list_summary,c.count(s),ago(updated))
-                SwitchRow(shapes,s.title,s in chosen,summary) { set(s,it) }
+                SwitchRow(shapes,s.title,s in chosen,summary(s.id)) { set(s,it) }
             } }.toTypedArray())
         }
         item {
-            // The chosen lists' total and the oldest update, so a reload shows at once.
-            val total = chosen.sumOf { c.count(it) }
-            val oldest = chosen.minOfOrNull { c.updated(it) } ?: 0L
+            Column(verticalArrangement=Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                Heading(string(R.string.custom))
+                Field(::address,R.string.custom_example,R.string.custom_invalid) { c.prefs.edit().putStringSet("custom",c.custom()+it).apply() }
+                custom.forEachIndexed { i,url ->
+                    val title = label(url)
+                    Item(segment(i,custom.size),null,title,summary(feed(url)),trailing={
+                        IconButton({
+                            c.prefs.edit().putStringSet("custom",c.custom()-url).apply()
+                            Lists.forget(c,url)
+                        }) { Icon(painterResource(R.drawable.ic_close),string(R.string.remove,title)) }
+                    })
+                }
+            }
+        }
+        item {
+            // The total and the oldest update, so a reload shows at once.
+            val total = feeds.sumOf { c.count(it.id) }
+            val oldest = feeds.minOfOrNull { c.updated(it.id) } ?: 0L
             val summary = when {
                 Lists.busy -> string(R.string.updating)
                 oldest==0L -> string(R.string.total_new,total)
@@ -69,6 +84,18 @@ fun ListsPage() {
             val live = Filter.live
             Section(null,{ Item(it,R.drawable.ic_refresh,string(if(live==null) R.string.update_off else R.string.update),summary,{ live?.reload() },enabled=live!=null && !Lists.busy) })
         }
+    }
+}
+
+// What a list's last download brought, or that it failed.
+@Composable
+private fun summary(id:String):String {
+    val c = context()
+    val updated = c.updated(id)
+    return when {
+        updated==0L -> string(if(c.failed(id)) R.string.list_failed else R.string.not_downloaded)
+        c.failed(id) -> string(R.string.list_stale,c.count(id),ago(updated))
+        else -> string(R.string.list_summary,c.count(id),ago(updated))
     }
 }
 
@@ -88,34 +115,41 @@ fun DomainsPage() {
 @Composable
 private fun Kind(title:String, key:String, names:Set<String>) {
     val c = context()
-    var text by rememberSaveable { mutableStateOf("") }
-    var wrong by rememberSaveable { mutableStateOf(false) }
     val sorted = names.sorted()
     fun save(set:Set<String>) = c.prefs.edit().putStringSet(key,set).apply()
-    fun add() {
-        val d = Domains.clean(text)
-        wrong = d==null
-        if(d==null) return
-
-        save(names+d)
-        text = ""
-    }
 
     Column(verticalArrangement=Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
         Heading(title)
-        TextField(text,{ text=it; wrong=false },Modifier.fillMaxWidth().padding(bottom=8.dp),placeholder={ Text(string(R.string.example)) },
-            trailingIcon={ IconButton(::add,enabled=text.isNotBlank()) { Icon(painterResource(R.drawable.ic_add),string(R.string.add)) } },
-            supportingText=if(wrong) { { Text(string(R.string.invalid)) } } else null,
-            isError=wrong,singleLine=true,
-            keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Uri,imeAction=ImeAction.Done),keyboardActions=KeyboardActions(onDone={ add() }),
-            shape=RoundedCornerShape(28.dp),
-            colors=TextFieldDefaults.colors(focusedIndicatorColor=Color.Transparent,unfocusedIndicatorColor=Color.Transparent,errorIndicatorColor=Color.Transparent))
+        Field(Domains::clean,R.string.example,R.string.invalid) { save(names+it) }
         sorted.forEachIndexed { i,d ->
             Item(segment(i,sorted.size),null,d,trailing={
                 IconButton({ save(names-d) }) { Icon(painterResource(R.drawable.ic_close),string(R.string.remove,d)) }
             })
         }
     }
+}
+
+// A field to add an entry: what clean returns is saved, null shows the error.
+@Composable
+private fun Field(clean:(String)->String?, example:Int, invalid:Int, save:(String)->Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    var wrong by rememberSaveable { mutableStateOf(false) }
+    fun add() {
+        val v = clean(text)
+        wrong = v==null
+        if(v==null) return
+
+        save(v)
+        text = ""
+    }
+
+    TextField(text,{ text=it; wrong=false },Modifier.fillMaxWidth().padding(bottom=8.dp),placeholder={ Text(string(example)) },
+        trailingIcon={ IconButton(::add,enabled=text.isNotBlank()) { Icon(painterResource(R.drawable.ic_add),string(R.string.add)) } },
+        supportingText=if(wrong) { { Text(string(invalid)) } } else null,
+        isError=wrong,singleLine=true,
+        keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Uri,imeAction=ImeAction.Done),keyboardActions=KeyboardActions(onDone={ add() }),
+        shape=RoundedCornerShape(28.dp),
+        colors=TextFieldDefaults.colors(focusedIndicatorColor=Color.Transparent,unfocusedIndicatorColor=Color.Transparent,errorIndicatorColor=Color.Transparent))
 }
 
 // Where each list comes from and its licence; the HaGeZi lists share one project.
