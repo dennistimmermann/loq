@@ -22,7 +22,7 @@ class Toggle:TileService() {
     // The disclosure and Android's VPN dialog need the app, so a first turning on opens it.
     override fun onClick() {
         when {
-            on() -> turn(this,false)
+            Setup.running() -> turn(this,false)
             Setup.consented(this) && VpnService.prepare(this)==null -> turn(this,true)
             else -> startActivityAndCollapse(PendingIntent.getActivity(this,0,Intent(this,Main::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),PendingIntent.FLAG_IMMUTABLE))
         }
@@ -30,6 +30,6 @@ class Toggle:TileService() {
     }
 
     private fun sync() {
-        qsTile?.apply { state = if(on()) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; updateTile() }
+        qsTile?.apply { state = if(Setup.running()) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; updateTile() }
     }
 }

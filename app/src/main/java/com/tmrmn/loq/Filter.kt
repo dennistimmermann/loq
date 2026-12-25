@@ -1,11 +1,13 @@
 package com.tmrmn.loq
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.net.VpnService
 import android.os.ParcelFileDescriptor
+import android.service.quicksettings.TileService
 import android.system.OsConstants
 
 // Switches Loq on or off. Returns Android's VPN consent dialog when it must be shown first; once it comes back
@@ -55,7 +57,7 @@ class Filter:VpnService() {
         tun = establish() ?: return off()
         lists = Lists(this).also { relay = Relay(this,tun!!,it) }
         // Pages read always-on and lockdown from the running service.
-        tick.intValue++
+        shown()
     }
 
     // Null when the consent was revoked meanwhile.
@@ -112,9 +114,15 @@ class Filter:VpnService() {
 
     override fun onDestroy() {
         prefs.unregisterOnSharedPreferenceChangeListener(changed)
-        tick.intValue++
+        shown()
         close()
         live = null
         super.onDestroy()
+    }
+
+    // Pages and the Quick Settings tile show whether the tunnel runs, so both hear when that changes.
+    private fun shown() {
+        tick.intValue++
+        TileService.requestListeningState(this,ComponentName(this,Toggle::class.java))
     }
 }

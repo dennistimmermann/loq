@@ -92,6 +92,8 @@ private fun held():Boolean {
         if(!nav.arriving) return@LaunchedEffect
 
         nav.arriving = false
+        // Frames stop while the app is away, so the change waits until the page shows.
+        withFrameNanos {}
         val scale = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
         delay((Tuning.settle*scale).toLong())
         held = false
