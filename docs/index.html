@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loq, a tracker and malware blocker for Android</title>
-<meta name="description" content="Loq blocks trackers and malware on Android. It checks where your apps want to connect and blocks what is on its lists, on the phone itself. Free and open source, for Android 14 or later, no root.">
+<meta name="description" content="Loq blocks trackers and malware on Android. It checks where your apps want to connect and blocks what is on its lists, on the phone itself. Free and open source, for Android 14 or later.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -29,7 +29,7 @@
   "name": "Loq",
   "operatingSystem": "Android 14 or later",
   "applicationCategory": "UtilitiesApplication",
-  "description": "Loq blocks trackers and malware on Android. It checks where your apps want to connect and blocks what is on its lists, on the phone itself. Free and open source, for Android 14 or later, no root.",
+  "description": "Loq blocks trackers and malware on Android. It checks where your apps want to connect and blocks what is on its lists, on the phone itself. Free and open source, for Android 14 or later.",
   "url": "https://dennistimmermann.github.io/loq/",
   "license": "https://opensource.org/licenses/MIT",
   "author": {
@@ -52,21 +52,21 @@
 <header class="top">
   <a class="lockup" href="./"><svg class="mark" viewBox="22 22 64 64" aria-hidden="true"><pattern id="hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="1.3" height="3.2"/></pattern><rect x="31" y="35" width="40" height="7" fill="url(#hatch)"/><rect x="31" y="66" width="29" height="7" fill="url(#hatch)"/><path d="M25,60.5L28,47.5L83,47.5L80,60.5Z"/></svg><span>Loq</span></a>
   <a class="source" href="https://github.com/dennistimmermann/loq">Read the source</a>
-  <a class="button" href="https://github.com/dennistimmermann/loq/releases/latest">Download the APK</a>
+  <a class="button" href="https://github.com/dennistimmermann/loq/releases/latest/download/loq.apk">Download</a>
 </header>
 
 <main>
 <div class="hero">
   <h1>Block <mark>trackers</mark> and <mark>malware</mark> on Android.</h1>
   <p class="lede">Loq checks where the apps on your phone want to connect, and blocks the trackers and harmful sites on its lists. It works in your apps as well as in the browser.</p>
-  <p class="go"><a class="button" href="https://github.com/dennistimmermann/loq/releases/latest">Download the APK</a><span>Free and open source. Android 14 or later, no root.</span></p>
+  <p class="go"><a class="button" href="https://github.com/dennistimmermann/loq/releases/latest/download/loq.apk">Download for Android</a><span>Free. Needs Android 14 or later.</span></p>
 </div>
 
 <section>
   <h2>The filtering happens on your phone.</h2>
   <ul class="notes">
     <li><h3>Lists you choose</h3><p>Loq starts with a light block list for trackers. Stricter ones, and a list of malware, phishing and scam sites, are a tap away. Loq keeps them up to date.</p></li>
-    <li><h3>No account, no analytics</h3><p>Loq doesn’t store which sites your apps contact. What it doesn’t block goes its usual way, as it would without Loq. The only thing Loq fetches itself is its block lists, from GitHub and oisd.nl.</p></li>
+    <li><h3>No account, no analytics</h3><p>Loq never saves which sites your apps contact. Everything it doesn’t block connects normally, just as it would without Loq. All Loq downloads itself is its block lists.</p></li>
     <li><h3>Free and open source</h3><p>Loq costs nothing and shows no ads. The code is <a href="https://github.com/dennistimmermann/loq">on GitHub</a>, so anyone can check what it does.</p></li>
   </ul>
 </section>
@@ -81,23 +81,23 @@
 
 <section class="aside">
   <h2>What it can’t do.</h2>
-  <p class="lede">Loq sees which site an app wants to reach, not what is sent there. It can block a whole site, but not one page of it. Apps and browsers that use their own secure DNS go around Loq.</p>
+  <p class="lede">Loq sees which site an app wants to reach, not what is sent there. It can block a whole site, but not one page of it. Chrome, Firefox and some apps can be set to use their own secure DNS, and then they go around Loq.</p>
 </section>
 
 <section class="faq">
   <h2>Questions</h2>
   <div>
-    <details><summary>Does it block ads?</summary><p>Many of them. A lot of ads come from the same companies that track you, so they go too. Ads that come from the same place as the content stay, YouTube’s among them.</p></details>
-    <details><summary>An app stopped working. What now?</summary><p>Open Activity and look under Recently blocked. Tap the name the app needs, and it is allowed from then on. Or add the app to Excluded apps, and Loq leaves it alone.</p></details>
-    <details><summary>Why does Android ask about a VPN?</summary><p>Android’s VPN feature is the only way an app can filter like this without root. Loq is not a VPN service, though: there is no server behind it, your traffic doesn’t run through it, and websites see you as before. Android runs one VPN at a time, so Loq can’t be on together with another VPN app.</p></details>
-    <details><summary>Does it work with Private DNS?</summary><p>Not when Private DNS is set to a provider: then your phone’s lookups go around Loq. Loq tells you when that is the case. In Android’s network settings, set Private DNS to Automatic or Off.</p></details>
-    <details><summary>How do I install it?</summary><p>Download the APK from GitHub and open it. The first time, Android asks whether your browser may install apps. Allow it, then tap Install.</p></details>
+    <details><summary>Does it block ads?</summary><p>Many of them. A lot of ads come from the same companies that track you, so they go too. Ads that come from the same site as the content still show up, such as those on YouTube.</p></details>
+    <details><summary>An app stopped working. What now?</summary><p>Add it to Excluded apps, and Loq leaves that app alone. If you’d rather keep it filtered, tap the count on the main screen right after the app failed. Under Recently blocked, tap a name that looks like it belongs to the app, and Loq allows it from then on.</p></details>
+    <details><summary>Why does Android ask about a VPN?</summary><p>Android’s VPN feature is the only way an app can filter like this. Loq is not a VPN service, though. There is no server behind it, and websites see you exactly as before. Android runs only one VPN at a time, so Loq can’t be on together with another VPN app.</p></details>
+    <details><summary>Does it work with Private DNS?</summary><p>Not while Private DNS is set to a provider. Then your phone goes around Loq, and Loq tells you so. Set Private DNS to Automatic or Off in Android’s network settings.</p></details>
+    <details><summary>How do I install it?</summary><p>Tap Download for Android and open the file once it has downloaded. The first time, Android asks if your browser can install apps. Allow it, then tap Install.</p></details>
   </div>
 </section>
 
 <section class="get">
   <h2>Get Loq.</h2>
-  <p class="go"><a class="button" href="https://github.com/dennistimmermann/loq/releases/latest">Download the APK</a><span>Free and open source. Android 14 or later, no root.</span></p>
+  <p class="go"><a class="button" href="https://github.com/dennistimmermann/loq/releases/latest/download/loq.apk">Download for Android</a><span>Free. Needs Android 14 or later.</span></p>
 </section>
 </main>
 

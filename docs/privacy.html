@@ -25,9 +25,9 @@
 
   <p>The short version: this website sets no cookies, runs no analytics and loads nothing
      from other servers. The app sees the domain names the apps on your phone look up,
-     to check them against your filter lists. It answers the listed ones itself and passes the
-     rest on to your network’s own DNS server, as Android would without it. It stores none
-     of these names and sends them nowhere else. It goes online itself only to download the
+     to check them against your filter lists. It blocks the ones on the lists and lets the rest
+     through, to the same place Android would send them without Loq. It writes none of these
+     names to the phone’s storage and sends them nowhere else. It goes online itself only to download the
      filter lists you choose.</p>
 
   <h2>Controller</h2>
@@ -70,15 +70,17 @@
      through Loq. Through it Loq sees the domain names the apps on your phone look up,
      except those of apps you excluded, and compares each with the lists you chose and
      your own domains. It can’t see pages, messages, web addresses or anything else inside
-     a connection.</p>
+     a connection. Android asks for your permission when you first turn Loq on, and you can
+     withdraw it in Android’s VPN settings at any time.</p>
   <p><b>Where lookups go.</b> A lookup of a blocked name is answered by Loq itself and
      goes no further. Every other lookup goes unchanged
      to your network’s own DNS server, the one Android would have asked without Loq. Loq
-     brings no DNS provider of its own and sends the names nowhere else.</p>
-  <p><b>Names are never stored.</b> For its Activity page Loq keeps the names it blocked
-     most recently and the ones it blocked most often in memory. They are never written to
-     the phone’s storage and are gone when Loq stops. Names it didn’t block are not kept
-     at all.</p>
+     doesn’t use a DNS server of its own and sends the names nowhere else.</p>
+  <p><b>Blocked names stay in memory.</b> For its Activity page Loq keeps the names it
+     blocked most recently and the ones it blocked most often, in memory only. They are never
+     written to the phone’s storage and are gone when Loq stops running. Names it didn’t
+     block are not kept at all. Today’s counts are stored, without names, as described
+     below.</p>
   <p><b>Internet access.</b> Loq has Android’s internet permission, for two things: passing
      on the lookups it doesn’t block, and downloading the filter lists you choose. The lists
      come from their own sites, raw.githubusercontent.com (GitHub) for HaGeZi and
@@ -95,8 +97,8 @@
      choose from them. The list stays on your phone.</p>
   <p><b>What it stores.</b> Your settings (the lists you chose, your allowed and blocked
      domains and the excluded apps), the downloaded lists, today’s numbers of lookups and
-     blocked lookups per hour, without any names, and which version of the disclosure you
-     agreed to. All of it stays on your phone. Your settings can be included in Android’s
+     blocked lookups per hour, without any names, and that you agreed to Loq’s in-app
+     notice, with the notice’s version. All of it stays on your phone. Your settings can be included in Android’s
      own backup, if you use it; Loq itself sends nothing. Uninstalling Loq removes it.</p>
   <p><b>Installing.</b> Loq is installed as an APK downloaded from GitHub, under GitHub’s
      own terms and privacy statement.</p>
