@@ -72,7 +72,7 @@ class Lists(private val c:Context):SharedPreferences.OnSharedPreferenceChangeLis
 
     // Downloads every list not fetched within Tuning.refresh, which includes new and failed ones, or all.
     private fun refresh(all:Boolean=false) {
-        val stale = c.feeds().filter { all || System.currentTimeMillis()-c.updated(it.id)>=Tuning.refresh }
+        val stale = c.feeds().filter { all || c.failed(it.id) || System.currentTimeMillis()-c.updated(it.id)>=Tuning.refresh }
         // A list removed while waiting isn't fetched.
         stale.forEach { if(present(c,it.id)) download(it) }
         // Also when nothing was downloaded: an earlier session's download may have finished since this session loaded.

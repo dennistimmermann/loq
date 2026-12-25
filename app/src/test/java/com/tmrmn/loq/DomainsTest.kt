@@ -45,6 +45,8 @@ class DomainsTest {
         ##.ad
     """))
 
+    @Test fun cosmeticInComment() = assertEquals(listOf("ads.example","b.com"),parse("0.0.0.0 ads.example # was example.com##.advert\nb.com # see c.com##.x"))
+
     @Test fun wildcardAndDot() = assertEquals(listOf("a.com","b.com"),parse("*.a.com\nB.Com."))
 
     @Test fun clean() {

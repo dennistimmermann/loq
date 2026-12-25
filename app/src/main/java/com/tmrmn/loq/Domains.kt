@@ -10,10 +10,13 @@ object Domains {
     // lists' plain ||domain^ rules; exceptions, rules with options or paths and cosmetic rules are skipped, as they
     // aren't whole domains.
     fun parse(lines:Sequence<String>) = lines.mapNotNull { line ->
+        val hash = line.indexOf('#')
         val text = line.substringBefore('#').trim()
         val words = text.split(space)
         when {
-            cosmetic.containsMatchIn(line) -> null
+            // Only the first '#' counts, so a comment may mention a rule: right after a name, ## (or #@#, #?#, #$#, #%#)
+            // starts a cosmetic rule (a.com##.ad) that would otherwise read as a.com.
+            hash>0 && !line[hash-1].isWhitespace() && cosmetic.find(line,hash)?.range?.first==hash -> null
             text.startsWith("||") && text.endsWith("^") -> clean(text.substring(2,text.length-1))
             words.size==1 -> clean(words[0])
             words.size==2 && (words[0]=="0.0.0.0" || words[0]=="::") -> clean(words[1])
@@ -52,8 +55,7 @@ object Domains {
     }
 
     private val space = Regex("\\s+")
-    // example.com##.ad, #@#, #?#, #$#, #%#: would otherwise read as example.com.
-    private val cosmetic = Regex("\\S#[@?$%]*#")
+    private val cosmetic = Regex("#[@?$%]*#")
     private val label = Regex("[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?")
 }
 
