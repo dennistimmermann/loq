@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 
 class Main:ComponentActivity() {
     // A field, because SharedPreferences holds its listeners weakly. Activity's counts redraw through their own state.
@@ -45,7 +46,8 @@ class Main:ComponentActivity() {
 
 @Composable
 private fun App() {
-    val stack = rememberSaveable { mutableStateOf(listOf(Page.Settings)) }
+    val c = LocalContext.current
+    val stack = rememberSaveable { mutableStateOf(listOf(if(Setup.onboarded(c)) Page.Settings else Page.Welcome)) }
     val nav = remember { Nav(stack) }
     // Keeps each page's scroll position while it is covered by another page.
     val saved = rememberSaveableStateHolder()
@@ -58,6 +60,7 @@ private fun App() {
             slideInHorizontally { it*dir } togetherWith slideOutHorizontally { -it*dir }
         },contentKey={ it.first }) { (page,depth) -> CompositionLocalProvider(LocalDeep provides (depth>1)) { saved.SaveableStateProvider(page) {
             when(page) {
+                Page.Welcome -> Onboarding()
                 Page.Settings -> Settings()
                 Page.Lists -> ListsPage()
                 Page.Domains -> DomainsPage()

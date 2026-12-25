@@ -103,6 +103,8 @@ class Filter:VpnService() {
         stop()
     }
 
+    val running get() = tun!=null
+
     fun reload() = lists?.reload()
 
     // Another VPN took the slot.

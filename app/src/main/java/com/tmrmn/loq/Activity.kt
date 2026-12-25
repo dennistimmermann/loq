@@ -42,6 +42,10 @@ class Tally(var day:Long=0, val lookups:IntArray=IntArray(24), val blocks:IntArr
     // Blocked of 100 lookups today.
     val percent get() = lookups.sum().let { if(it==0) 0 else blocks.sum()*100/it }
 
+    // Distinct names blocked from time on, oldest first, after those kept already, at most n: rows once shown stay put while
+    // newer lookups push older ones out of recent.
+    fun since(time:Long, kept:List<String>, n:Int) = (kept+recent.filter { it.second>=time }.asReversed().map { it.first }).distinct().take(n)
+
     fun copy() = Tally(day,lookups.copyOf(),blocks.copyOf()).also { it.recent += recent; it.top += top }
 }
 

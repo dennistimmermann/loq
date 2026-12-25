@@ -51,8 +51,8 @@ fun context():Context {
     return LocalContext.current
 }
 
-// Every screen; Agree is the disclosure before Android's VPN dialog (Consent.kt).
-enum class Page { Settings, Activity, Lists, Domains, Excluded, AlwaysOn, About, Agree }
+// Every screen; Welcome is onboarding (Onboarding.kt), Agree the disclosure before Android's VPN dialog (Consent.kt).
+enum class Page { Welcome, Settings, Activity, Lists, Domains, Excluded, AlwaysOn, About, Agree }
 
 class Nav(private val stack:MutableState<List<Page>>) {
     val page get() = stack.value.last()
@@ -60,6 +60,8 @@ class Nav(private val stack:MutableState<List<Page>>) {
     val canBack get() = depth>1
     fun open(p:Page) { stack.value += p }
     fun back() { stack.value = stack.value.dropLast(1) }
+    // Ends onboarding: the given page becomes the only one.
+    fun reset(p:Page) { stack.value = listOf(p) }
 }
 
 val LocalNav = staticCompositionLocalOf<Nav> { error("No Nav") }
