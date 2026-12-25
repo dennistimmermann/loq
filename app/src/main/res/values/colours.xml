@@ -1,5 +1,5 @@
 <resources>
- <!-- The brand's accent, set only here: on black (the pictures, the launcher icon) and for the mark on light surfaces. -->
+ <!-- The brand's accent, set only here: on black (the pictures, the launcher icon); accent_light for the mark on light surfaces and as the status card's ground. -->
  <color name="accent">#C4C9D4</color>
  <color name="accent_light">#454A54</color>
 </resources>
