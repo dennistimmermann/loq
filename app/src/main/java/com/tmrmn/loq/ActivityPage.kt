@@ -32,8 +32,8 @@ fun ActivityPage() {
     Screen(string(R.string.activity),ListItemDefaults.SegmentedGap) {
         item {
             Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                Hours(t,c.on(),Modifier.fillMaxWidth().wrapContentWidth())
-                if(!c.on()) Note(string(R.string.activity_off))
+                Hours(t,Setup.running(),Modifier.fillMaxWidth().wrapContentWidth())
+                if(!Setup.running()) Note(string(R.string.activity_off))
                 Section(null,{ Item(it,R.drawable.ic_visibility_off,pluralStringResource(R.plurals.activity_today,lookups,blocks,lookups,t.percent)) })
                 if(t.recent.isNotEmpty()) Note(string(R.string.recent_note))
             }

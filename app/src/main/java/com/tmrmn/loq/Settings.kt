@@ -11,7 +11,8 @@ fun Settings() {
     val c = context()
     val nav = LocalNav.current
     val colors = MaterialTheme.colorScheme
-    val on = c.on()
+    // What runs, not what was asked for: after a force-stop or a restart without Always-on, "on" stays set with no tunnel.
+    val on = Setup.running()
     val strict = Setup.strict(c)
     val lockdown = Setup.lockdown()
     val always = Setup.alwaysOn()
