@@ -58,23 +58,23 @@
 <main>
 <div class="hero">
   <h1>Block <mark>trackers</mark> and <mark>malware</mark> on Android.</h1>
-  <p class="lede">Loq checks where the apps on your phone want to connect, and blocks the trackers and harmful sites on its lists. It works in your apps as well as in the browser.</p>
+  <p class="lede">Loq checks where the apps on your phone want to connect and blocks what is on its block lists. It works in your apps as well as in the browser.</p>
   <p class="go"><a class="button" href="https://github.com/dennistimmermann/loq/releases/latest/download/loq.apk">Download for Android</a><span>Free. Needs Android 14 or later.</span></p>
 </div>
 
 <section>
   <h2>The filtering happens on your phone.</h2>
   <ul class="notes">
-    <li><h3>Lists you choose</h3><p>Loq starts with a light block list for trackers. Stricter ones, and a list of malware, phishing and scam sites, are a tap away. Loq keeps them up to date.</p></li>
+    <li><h3>Lists you choose</h3><p>Loq starts with one list of ad and tracker sites, HaGeZi Light. You can turn on more in the app, among them a list of malware, phishing and scam sites. While it is on, Loq updates its lists once a day.</p></li>
     <li><h3>No account, no analytics</h3><p>Loq never saves which sites your apps contact. Everything it doesn’t block connects normally, just as it would without Loq. All Loq downloads itself is its block lists.</p></li>
-    <li><h3>Free and open source</h3><p>Loq costs nothing and shows no ads. The code is <a href="https://github.com/dennistimmermann/loq">on GitHub</a>, so anyone can check what it does.</p></li>
+    <li><h3>Free and open source</h3><p>Loq costs nothing and shows no ads. Its code is <a href="https://github.com/dennistimmermann/loq">on GitHub</a> under the MIT licence.</p></li>
   </ul>
 </section>
 
 <section class="shot">
   <div>
     <h2>See what it blocked.</h2>
-    <p class="lede">The main screen shows how much Loq blocked today. Tap the count to see what was blocked most often and most recently. If something you need got blocked, one tap allows it.</p>
+    <p class="lede">The main screen shows how much Loq blocked today. Tap the count to see what was blocked most often and most recently. Tap a recently blocked name to allow it.</p>
   </div>
   <figure class="phone"><img src="shots/main.webp" width="1280" height="2856" loading="lazy" decoding="async" alt="Loq’s main screen on a phone. A black card reads Protecting and counts what was blocked today. The settings are listed below it."></figure>
 </section>
@@ -87,9 +87,9 @@
 <section class="faq">
   <h2>Questions</h2>
   <div>
-    <details><summary>Does it block ads?</summary><p>Many of them. A lot of ads come from the same companies that track you, so they go too. Ads that come from the same site as the content still show up, such as those on YouTube.</p></details>
+    <details><summary>Does it block ads?</summary><p>Those that come from sites on your lists, yes. Ads that come from the same site as the content still show up, such as those on YouTube.</p></details>
     <details><summary>An app stopped working. What now?</summary><p>Add it to Excluded apps, and Loq leaves that app alone. If you’d rather keep it filtered, tap the count on the main screen right after the app failed. Under Recently blocked, tap a name that looks like it belongs to the app, and Loq allows it from then on.</p></details>
-    <details><summary>Why does Android ask about a VPN?</summary><p>Android’s VPN feature is the only way an app can filter like this. Loq is not a VPN service, though. There is no server behind it, and websites see you exactly as before. Android runs only one VPN at a time, so Loq can’t be on together with another VPN app.</p></details>
+    <details><summary>Why does Android ask about a VPN?</summary><p>Loq filters through Android’s VPN feature, so Android asks you to allow it. Loq is not a VPN service, though. There is no server behind it, and websites see you as before. Android runs only one VPN at a time, so Loq can’t be on together with another VPN app.</p></details>
     <details><summary>Does it work with Private DNS?</summary><p>Not while Private DNS is set to a provider. Then your phone goes around Loq, and Loq tells you so. Set Private DNS to Automatic or Off in Android’s network settings.</p></details>
     <details><summary>How do I install it?</summary><p>Tap Download for Android and open the file once it has downloaded. The first time, Android asks if your browser can install apps. Allow it, then tap Install.</p></details>
   </div>
