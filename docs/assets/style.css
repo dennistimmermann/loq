@@ -47,6 +47,7 @@ h1,.get h2{text-wrap:balance}
 /* The names step back in a faint grey behind the two sentences; on a narrow screen the type shrinks until the longest name fits. */
 .run{font-size:min(var(--giant),7.5vw)}
 .names{color:var(--faint)}
+.end{display:block}
 .names span{white-space:nowrap}
 .lede{margin-top:clamp(1.25rem,2.5vw,2rem);max-width:33em;font-size:1.1875rem;line-height:1.5;color:var(--soft)}
 
