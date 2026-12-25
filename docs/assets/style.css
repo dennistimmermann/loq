@@ -5,12 +5,12 @@
 
 *{box-sizing:border-box}
 :root{
-  --ground:#000;--ink:#fff;--soft:#c9c9d1;--dim:#93939c;--line:#2c2c31;--silver:#C4C9D4;--accent:#C4C9D4;--button:#C4C9D4;--on-button:#000;
+  --ground:#000;--ink:#fff;--soft:#c9c9d1;--dim:#93939c;--faint:#74747e;--line:#2c2c31;--silver:#C4C9D4;--accent:#C4C9D4;--button:#C4C9D4;--on-button:#000;
   --serif:'Instrument Serif',Georgia,serif;--sans:'Instrument Sans',system-ui,sans-serif;
   --max:80rem;--gap:clamp(3.5rem,8vw,6.5rem);--pad:clamp(1.25rem,5vw,5.5rem);--giant:clamp(2.5rem,1.4rem + 4.5vw,4.5rem);
   color-scheme:dark
 }
-@media (prefers-color-scheme:light){:root{--ground:#fff;--ink:#0b0b0d;--soft:#3d4047;--dim:#5d616a;--line:#d3d6dd;--accent:#454A54;--button:#0b0b0d;--on-button:#fff;color-scheme:light}}
+@media (prefers-color-scheme:light){:root{--ground:#fff;--ink:#0b0b0d;--soft:#3d4047;--dim:#5d616a;--faint:#858992;--line:#d3d6dd;--accent:#454A54;--button:#0b0b0d;--on-button:#fff;color-scheme:light}}
 html{background:var(--ground);-webkit-text-size-adjust:100%}
 body{max-width:calc(var(--max) + 2*var(--pad));margin:0 auto;padding:0 var(--pad);font:400 1.0625rem/1.55 var(--sans);color:var(--ink)}
 h1,h2,h3,p,ul,figure{margin:0}
@@ -44,11 +44,9 @@ footer nav{display:flex;gap:1.5rem}
 .hero{padding:clamp(1.5rem,4vw,3rem) 0 0}
 h1,.run,.get h2{font:400 var(--giant)/1.16 var(--serif);letter-spacing:-.015em}
 h1,.get h2{text-wrap:balance}
-/* Three blocks half a line apart: a sentence, the names stepping back in grey, a sentence. On a narrow screen the type shrinks until the longest name fits. */
+/* The names step back in a faint grey behind the two sentences; on a narrow screen the type shrinks until the longest name fits. */
 .run{font-size:min(var(--giant),7.5vw)}
-.run > span{display:block}
-.run > span + span{margin-top:.58em}
-.names{color:var(--dim)}
+.names{color:var(--faint)}
 .names span{white-space:nowrap}
 .lede{margin-top:clamp(1.25rem,2.5vw,2rem);max-width:33em;font-size:1.1875rem;line-height:1.5;color:var(--soft)}
 
@@ -64,7 +62,10 @@ summary{position:relative;padding:.6em 2.5rem .6em 0;font:400 clamp(1.5rem,1.1re
 summary::-webkit-details-marker{display:none}
 summary::after{content:'+';position:absolute;right:.2rem;color:var(--dim)}
 details[open] summary::after{content:'−'}
-details p{max-width:36em;padding-bottom:1.5rem;color:var(--soft)}
+details p,details ul{max-width:36em;padding-bottom:1.5rem;color:var(--soft)}
+details > :not(summary,:last-child){padding-bottom:.6rem}
+details li + li{margin-top:.3rem}
+details li a{color:var(--ink)}
 .get{padding-bottom:var(--gap)}
 
 /* The app's main screen in a phone's outline, black in both schemes. */

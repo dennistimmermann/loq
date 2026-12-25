@@ -58,8 +58,8 @@
 <main>
 <div class="hero">
   <h1>Trackers, redacted.</h1>
-  <p class="run"><span>All day your phone asks for names:</span> <span class="names"><span>www.tagesschau.de,</span> <span><mark>googleads.g.doubleclick.net</mark>,</span> <span><mark>script.hotjar.com</mark>,</span> <span>api.open-meteo.com,</span> <span><mark>app-measurement.com</mark>,</span> <span>chat.signal.org,</span> <span>en.wikipedia.org,</span> <span><mark>t.appsflyer.com</mark>.</span></span> <span>Loq reads every one and blocks those on your lists.</span></p>
-  <p class="lede">Before an app or a web page can connect to a site, your phone has to ask for it by name. Loq checks every name against your block lists. If a name is on one, Loq blocks it and the app can’t connect. Everything else works as usual, in your apps as well as in the browser.</p>
+  <p class="run">All day your phone asks for names: <span class="names"><span>www.tagesschau.de,</span> <span><mark>googleads.g.doubleclick.net</mark>,</span> <span><mark>script.hotjar.com</mark>,</span> <span>api.open-meteo.com,</span> <span><mark>app-measurement.com</mark>,</span> <span>chat.signal.org,</span> <span>en.wikipedia.org,</span> <span><mark>t.appsflyer.com</mark>.</span></span> Loq reads every one and blocks those on your lists.</p>
+  <p class="lede">Before an app or a web page can connect to a site, your phone has to ask a service where to find it by name. Loq checks every name against your block lists and if a name is on one, Loq blocks the connection. Everything else works as usual, in your apps as well as in the browser.</p>
   <p class="go"><a class="button" href="https://github.com/dennistimmermann/loq/releases/latest/download/loq.apk">Download for Android</a></p>
 </div>
 
@@ -68,7 +68,7 @@
   <ul class="notes">
     <li><h3>Block lists included</h3><p>Loq comes with a set of block lists to pick from. One for ads and trackers is on from the start. You can turn on as many more as you like, including one for malware, phishing and scam sites. While Loq is on, it updates them once a day.</p></li>
     <li><h3>No account, no analytics</h3><p>There’s no account and nothing to sign up for. Loq never saves which sites your apps contact, and the only thing it downloads itself is its block lists. Whatever it doesn’t block connects just as it would without Loq.</p></li>
-    <li><h3>Free and open source</h3><p>Loq costs nothing and shows no ads. Its code is <a href="https://github.com/dennistimmermann/loq">on GitHub</a> under the MIT licence, where anyone can read what it does.</p></li>
+    <li><h3>Free and open source</h3><p>Loq costs nothing and shows no ads. Its code is <a href="https://github.com/dennistimmermann/loq">on GitHub</a> under the MIT licence, where anyone can read what it does. The block lists are the work of other people, who maintain them and share them with everyone. Loq wouldn’t be much use without them. Thank you.</p></li>
   </ul>
 </section>
 
@@ -88,6 +88,18 @@
   <h2>Questions</h2>
   <div>
     <details open><summary>Does it block ads?</summary><p>Yes, when they come from a domain on your lists, and the list that is on from the start includes ad domains. Ads that come from the same domain as the content still show up, such as those on YouTube.</p></details>
+    <details><summary>Which lists does it come with?</summary>
+      <p>Six, all maintained by other people. HaGeZi Light is on from the start, and you can turn on the others in the app.</p>
+      <ul>
+        <li><a href="https://github.com/hagezi/dns-blocklists">HaGeZi Light</a>: ads and trackers. Lighter than Normal and Pro.</li>
+        <li><a href="https://github.com/hagezi/dns-blocklists">HaGeZi Normal</a>: ads and trackers, and also phishing, malware and scam sites.</li>
+        <li><a href="https://github.com/hagezi/dns-blocklists">HaGeZi Pro</a>: blocks more than Normal. Its maintainer recommends this one.</li>
+        <li><a href="https://github.com/hagezi/dns-blocklists">HaGeZi Threat Intelligence Feeds</a>: malware, phishing, scam and spam sites. Loq uses the medium-sized version.</li>
+        <li><a href="https://oisd.nl">OISD big</a>: ads, trackers, malware and phishing. Its maintainer puts working apps and sites ahead of blocking.</li>
+        <li><a href="https://github.com/StevenBlack/hosts">StevenBlack unified</a>: several other lists merged into one, for adware and malware.</li>
+      </ul>
+      <p>Light, Normal and Pro build on each other, so one of those three is enough. You can also add any other list by its web address.</p>
+    </details>
     <details><summary>An app stopped working. What now?</summary><p>Add it to Excluded apps, and Loq leaves that app alone. If you’d rather keep it filtered, tap the count on the main screen right after the app failed. Under Recently blocked, tap a name that looks like it belongs to the app, and Loq allows it from then on.</p></details>
     <details><summary>Why does Android ask about a VPN?</summary><p>Loq filters through Android’s VPN feature, so Android asks you to allow it. Loq uses it only to see the names your phone asks for, and the rest of your traffic doesn’t pass through it. Loq is not a VPN service, though. There is no server behind it, and websites see you as before. Android runs only one VPN at a time, so Loq can’t be on together with another VPN app.</p></details>
     <details><summary>Does it work with Private DNS?</summary><p>Not while Private DNS is set to a provider. Then your phone goes around Loq, and Loq tells you so. Set Private DNS to Automatic or Off in Android’s network settings. A browser that is set to use its own secure DNS goes around Loq in the same way. Chrome and Firefox both have that setting.</p></details>
