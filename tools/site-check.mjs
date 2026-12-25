@@ -1,5 +1,5 @@
 // node tools/site-check.mjs [out-dir]: serves docs/ under /loq/ (its GitHub Pages path) on localhost and checks
-// every page at 1440, 390 and 320 px wide, dark and light, in headless Chrome. Full-page screenshots go to out-dir
+// every page at 1440, 390, 320 and 2560 px wide, dark and light, in headless Chrome. Full-page screenshots go to out-dir
 // (default: $TMPDIR/loq-site). Exits 1 on any failure.
 // Needs the global @playwright/cli (its playwright-core) and Chrome.
 import { createServer } from 'node:http';
@@ -13,7 +13,7 @@ const root = new URL('..', import.meta.url).pathname;
 const docs = join(root, 'docs');
 const out = process.argv[2] ?? join(tmpdir(), 'loq-site');
 const PREFIX = '/loq/';
-const WIDTHS = [1440, 390, 320];
+const WIDTHS = [1440, 390, 320, 2560];
 const SCHEMES = ['dark', 'light'];
 const HEIGHT = 900;
 mkdirSync(out, { recursive: true });
@@ -67,6 +67,8 @@ for (const name of pages) for (const colorScheme of SCHEMES) for (const width of
 
   const facts = await page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth - innerWidth,
+    // The content's width over --max, which is in rem.
+    wide: document.querySelector('main').getBoundingClientRect().width / parseFloat(getComputedStyle(document.documentElement).fontSize) - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--max')),
     lang: document.documentElement.lang,
     h1: document.querySelectorAll('h1').length,
     levels: [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(h => +h.tagName[1]),
@@ -84,6 +86,7 @@ for (const name of pages) for (const colorScheme of SCHEMES) for (const width of
   await page.close();
 
   if (facts.scroll > 0) fail(tag, `scrolls sideways by ${facts.scroll}px`);
+  if (!(facts.wide <= 0)) fail(tag, `the content is ${facts.wide}rem wider than --max`);
   if (name === 'index.html' && !(facts.download <= HEIGHT)) fail(tag, 'no download button on the first screen');
   // The app's screenshot: one, in the middle of the page and below the first screen.
   if (name === 'index.html' && !(facts.shot > HEIGHT && facts.middle > 0 && facts.middle < facts.parts - 1)) fail(tag, `the screenshot is not in the middle: ${facts.shot}px down, part ${facts.middle + 1} of ${facts.parts}`);

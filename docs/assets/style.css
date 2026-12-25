@@ -1,5 +1,5 @@
 /* Loq's site: black ground, white in light mode; Instrument Serif large, Instrument Sans small, one silver accent.
-   The marker (mark) lies on what Loq blocks. Nothing moves. */
+   The marker (mark) lies on names that are on a block list. Nothing moves. */
 @font-face{font-family:'Instrument Serif';src:url(instrumentserif.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Instrument Sans';src:url(instrumentsans.woff2) format('woff2');font-weight:400 600;font-display:swap}
 
@@ -7,12 +7,12 @@
 :root{
   --ground:#000;--ink:#fff;--soft:#c9c9d1;--dim:#93939c;--line:#2c2c31;--silver:#C4C9D4;--accent:#C4C9D4;--button:#C4C9D4;--on-button:#000;
   --serif:'Instrument Serif',Georgia,serif;--sans:'Instrument Sans',system-ui,sans-serif;
-  --pad:clamp(1.25rem,5vw,5.5rem);--giant:clamp(2.5rem,1.4rem + 4.5vw,5.5rem);
+  --max:80rem;--pad:clamp(1.25rem,5vw,5.5rem);--giant:clamp(2.5rem,1.4rem + 4.5vw,4.5rem);
   color-scheme:dark
 }
 @media (prefers-color-scheme:light){:root{--ground:#fff;--ink:#0b0b0d;--soft:#3d4047;--dim:#5d616a;--line:#d3d6dd;--accent:#454A54;--button:#0b0b0d;--on-button:#fff;color-scheme:light}}
 html{background:var(--ground);-webkit-text-size-adjust:100%}
-body{margin:0;padding:0 var(--pad);font:400 1.0625rem/1.55 var(--sans);color:var(--ink)}
+body{max-width:calc(var(--max) + 2*var(--pad));margin:0 auto;padding:0 var(--pad);font:400 1.0625rem/1.55 var(--sans);color:var(--ink)}
 h1,h2,h3,p,ul,figure{margin:0}
 ul{padding:0;list-style:none}
 a{color:inherit;text-decoration-thickness:.06em;text-underline-offset:.2em}
@@ -26,8 +26,8 @@ a:hover{text-decoration-thickness:.12em}
 .lockup span{font:400 1.3em/1 var(--serif);letter-spacing:-.02em}
 mark,.button{position:relative;z-index:0;display:inline-block;background:none;white-space:nowrap}
 mark::before,.button::before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-13deg)}
-mark{color:#000;padding:0 .22em;margin:0 .06em}
-/* Lower than the line, so two marked words in consecutive lines don't touch. */
+mark{color:#000;padding:0 .4em;margin:0 -.08em 0 .1em}
+/* Lower than the line, so two marked names in consecutive lines don't touch. */
 mark::before{background:var(--silver);inset:.13em 0 .1em}
 .button{color:var(--on-button);font-weight:600;text-decoration:none;padding:.8em 1.6em}
 .button::before{background:var(--button)}
@@ -41,9 +41,14 @@ mark::before{background:var(--silver);inset:.13em 0 .1em}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 2rem;padding:1.5rem 0 3rem;border-top:1px solid var(--line);font-size:1rem;color:var(--soft)}
 footer nav{display:flex;gap:1.5rem}
 
-/* The page is set in type: every section opens with a sentence at display size. */
+/* The page is set in type: the hero is a paragraph of names, every section opens with a sentence at display size. */
 .hero{padding:clamp(2rem,6vw,5rem) 0 0}
-h1,.get h2{font:400 var(--giant)/1.16 var(--serif);letter-spacing:-.015em;text-wrap:balance}
+h1,.run,.get h2{font:400 var(--giant)/1.16 var(--serif);letter-spacing:-.015em}
+h1,.get h2{text-wrap:balance}
+/* The names step back in grey behind the two sentences; on a narrow screen the type shrinks until the longest name fits. */
+.run{font-size:min(var(--giant),7.5vw)}
+.names{color:var(--dim)}
+.names span{white-space:nowrap}
 .lede{margin-top:clamp(2.5rem,5vw,4rem);max-width:33em;font-size:1.1875rem;line-height:1.5;color:var(--soft)}
 
 section{padding-top:clamp(6rem,13vw,11rem)}

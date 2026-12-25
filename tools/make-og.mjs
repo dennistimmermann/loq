@@ -1,4 +1,4 @@
-// node tools/make-og.mjs: renders tools/og.html (the lockup and headline of docs/index.html on a 1200 x 630 card,
+// node tools/make-og.mjs: renders tools/og.html (the lockup, headline and names of docs/index.html on a 1200 x 630 card,
 // on black) in headless Chrome and writes docs/share/og.jpg.
 // Needs the global @playwright/cli (its playwright-core) and Chrome.
 import { createServer } from 'node:http';
@@ -16,7 +16,7 @@ const { chromium } = require(execSync('npm root -g').toString().trim() + '/@play
 
 const index = readFileSync(join(root, 'docs/index.html'), 'utf8');
 const cut = (from, to) => index.slice(index.indexOf(from), index.indexOf(to, index.indexOf(from)) + to.length);
-const card = cut('<a class="lockup"', '</a>') + cut('<h1>', '</h1>');
+const card = cut('<a class="lockup"', '</a>') + cut('<h1>', '</h1>') + cut('<p class="run">', '</p>');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2' };
 const server = createServer((req, res) => {
   const file = normalize(join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)));
@@ -31,11 +31,11 @@ const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'dark' });
 await page.goto(`http://127.0.0.1:${server.address().port}/tools/og.html`, { waitUntil: 'networkidle' });
 await page.evaluate(() => document.fonts.ready);
-// The card must hold the whole headline.
-const bottom = await page.evaluate(() => document.querySelector('h1').getBoundingClientRect().bottom);
+// The card must hold the whole paragraph.
+const bottom = await page.evaluate(() => document.querySelector('.run').getBoundingClientRect().bottom);
 await page.screenshot({ path: join(share, 'og.jpg'), type: 'jpeg', quality: 90 });
 await browser.close();
 server.close();
 
-if (!(bottom <= 630)) throw new Error(`the headline ends at ${bottom}px, below the card`);
+if (!(bottom <= 630)) throw new Error(`the names end at ${bottom}px, below the card`);
 console.log('og.jpg', Math.round(statSync(join(share, 'og.jpg')).size / 1024), 'KB');
