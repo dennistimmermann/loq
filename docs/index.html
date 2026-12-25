@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loq, a tracker and malware blocker for Android</title>
-<meta name="description" content="Loq is a tracker and malware blocker for Android. It checks the domain names your apps look up against the filter lists you choose, on the phone, and answers the listed ones itself. Free and MIT-licensed, for Android 14 or later.">
+<meta name="description" content="Loq blocks trackers and malware on Android. It checks where your apps want to connect and blocks what is on its lists, on the phone itself. Free and open source, for Android 14 or later, no root.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -15,12 +15,12 @@
 <meta property="og:site_name" content="Loq">
 <meta property="og:locale" content="en_GB">
 <meta property="og:title" content="Loq, a tracker and malware blocker for Android">
-<meta property="og:description" content="Loq reads the names your apps look up and strikes out the trackers.">
+<meta property="og:description" content="Loq blocks trackers and malware in the apps on your Android phone. Free and open source.">
 <meta property="og:image" content="https://dennistimmermann.github.io/loq/share/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="White type on black: Trackers, redacted. All day your phone asks for names. Eight domain names follow, and a silver marker lies on the four that are on a filter list.">
+<meta property="og:image:alt" content="White type on black: Block trackers and malware on Android. A silver marker lies on the words trackers and malware.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -29,7 +29,7 @@
   "name": "Loq",
   "operatingSystem": "Android 14 or later",
   "applicationCategory": "UtilitiesApplication",
-  "description": "Loq is a tracker and malware blocker for Android. It checks the domain names your apps look up against the filter lists you choose, on the phone, and answers the listed ones itself. Free and MIT-licensed, for Android 14 or later.",
+  "description": "Loq blocks trackers and malware on Android. It checks where your apps want to connect and blocks what is on its lists, on the phone itself. Free and open source, for Android 14 or later, no root.",
   "url": "https://dennistimmermann.github.io/loq/",
   "license": "https://opensource.org/licenses/MIT",
   "author": {
@@ -57,110 +57,47 @@
 
 <main>
 <div class="hero">
-  <h1>Trackers, redacted.</h1>
-  <p class="run">All day your phone asks for names: <span class="nw">www.tagesschau.de,</span> <span class="nw"><mark>googleads.g.doubleclick.net</mark>,</span> <span class="nw"><mark>script.hotjar.com</mark>,</span> <span class="nw">api.open-meteo.com,</span> <span class="nw"><mark>app-measurement.com</mark>,</span> <span class="nw">chat.signal.org,</span> <span class="nw">en.wikipedia.org,</span> <span class="nw"><mark>t.appsflyer.com</mark>.</span> Loq reads every one and strikes out those on your lists.</p>
-  <p class="lede">Before an app can reach a server, it asks for the server’s address by name. Loq checks each name against the lists you choose, here on the phone. A listed name gets an answer that leads nowhere, so the connection never starts. Everything else goes to your network’s DNS, as it would without Loq.</p>
-  <p class="go"><a class="button" href="https://github.com/dennistimmermann/loq/releases/latest">Download the APK</a><span>Free, for Android 14 or later.</span></p>
+  <h1>Block <mark>trackers</mark> and <mark>malware</mark> on Android.</h1>
+  <p class="lede">Loq checks where the apps on your phone want to connect, and blocks the trackers and harmful sites on its lists. It works in your apps as well as in the browser.</p>
+  <p class="go"><a class="button" href="https://github.com/dennistimmermann/loq/releases/latest">Download the APK</a><span>Free and open source. Android 14 or later, no root.</span></p>
 </div>
 
 <section>
-  <h2>Every connection begins with a name. Loq answers the listed ones itself, with an address that leads nowhere.</h2>
-  <ol class="notes steps">
-    <li><h3>An app looks up a name</h3><p>Every connection starts with a question to DNS, the internet’s directory: where does <mark>app-measurement.com</mark> live?</p></li>
-    <li><h3>Loq reads the name</h3><p>Loq sets up a VPN that never leaves the phone and carries only these questions. It compares the name, and every domain above it, with your lists and your own domains.</p></li>
-    <li><h3>A listed name is struck out</h3><p>Loq answers it on the spot with 0.0.0.0, an address that leads nowhere. The app has its answer at once, and the tracker never hears from it.</p></li>
-    <li><h3>Everything else goes on as before</h3><p>Any other question goes unchanged to your network’s own DNS server, the one Android would have asked anyway, so Wi-Fi sign-in pages and local names keep working. Your other traffic never enters the VPN.</p></li>
-  </ol>
-  <figure class="sheet">
-    <header>
-      <figcaption>One minute of a phone’s lookups, checked against HaGeZi Light.</figcaption>
-      <div class="with" role="radiogroup" aria-label="Show the minute">
-        <label><input class="sr" type="radio" name="loq" checked><span>With Loq</span></label>
-        <label><input class="sr" type="radio" name="loq" id="off"><span>Without</span></label>
-      </div>
-    </header>
-    <ol>
-      <li><time>09:41:02</time><span class="n">connectivitycheck.gstatic.com</span><span class="a">passed on</span></li>
-      <li><time>09:41:02</time><span class="n">www.tagesschau.de</span><span class="a">passed on</span></li>
-      <li class="hit"><time>09:41:03</time><span class="n"><mark>googleads.g.doubleclick.net</mark></span><span class="a"><span class="on">struck out</span><span class="off">passed on</span></span></li>
-      <li class="hit"><time>09:41:03</time><span class="n"><mark>script.hotjar.com</mark></span><span class="a"><span class="on">struck out</span><span class="off">passed on</span></span></li>
-      <li><time>09:41:07</time><span class="n">api.open-meteo.com</span><span class="a">passed on</span></li>
-      <li class="hit"><time>09:41:07</time><span class="n"><mark>app-measurement.com</mark></span><span class="a"><span class="on">struck out</span><span class="off">passed on</span></span></li>
-      <li><time>09:41:15</time><span class="n">chat.signal.org</span><span class="a">passed on</span></li>
-      <li><time>09:41:21</time><span class="n">www.youtube.com</span><span class="a">passed on</span></li>
-      <li><time>09:41:21</time><span class="n">i.ytimg.com</span><span class="a">passed on</span></li>
-      <li class="hit"><time>09:41:22</time><span class="n"><mark>pagead2.googlesyndication.com</mark></span><span class="a"><span class="on">struck out</span><span class="off">passed on</span></span></li>
-      <li><time>09:41:30</time><span class="n">api.spotify.com</span><span class="a">passed on</span></li>
-      <li class="hit"><time>09:41:31</time><span class="n"><mark>api2.amplitude.com</mark></span><span class="a"><span class="on">struck out</span><span class="off">passed on</span></span></li>
-      <li><time>09:41:44</time><span class="n">en.wikipedia.org</span><span class="a">passed on</span></li>
-      <li class="hit"><time>09:41:58</time><span class="n"><mark>t.appsflyer.com</mark></span><span class="a"><span class="on">struck out</span><span class="off">passed on</span></span></li>
-    </ol>
-    <p class="sum"><span class="on">14 lookups, 6 struck out.</span><span class="off">14 lookups, all passed on.</span></p>
-    <p class="fine">The names are real and were checked against HaGeZi Light on 25 December 2026. The minute is an example.</p>
-  </figure>
+  <h2>The filtering happens on your phone.</h2>
+  <ul class="notes">
+    <li><h3>Lists you choose</h3><p>Loq starts with a light block list for trackers. Stricter ones, and a list of malware, phishing and scam sites, are a tap away. Loq keeps them up to date.</p></li>
+    <li><h3>No account, no analytics</h3><p>Loq doesn’t store which sites your apps contact. What it doesn’t block goes its usual way, as it would without Loq. The only thing Loq fetches itself is its block lists, from GitHub and oisd.nl.</p></li>
+    <li><h3>Free and open source</h3><p>Loq costs nothing and shows no ads. The code is <a href="https://github.com/dennistimmermann/loq">on GitHub</a>, so anyone can check what it does.</p></li>
+  </ul>
+</section>
+
+<section class="shot">
+  <div>
+    <h2>See what it blocked.</h2>
+    <p class="lede">The main screen shows how much Loq blocked today. Tap the count to see what was blocked most often and most recently. If something you need got blocked, one tap allows it.</p>
+  </div>
+  <figure class="phone"><img src="shots/main.webp" width="1280" height="2856" loading="lazy" decoding="async" alt="Loq’s main screen on a phone. A black card reads Protecting and counts what was blocked today. The settings are listed below it."></figure>
 </section>
 
 <section class="aside">
-  <h2>It reads names and nothing else, so some things get past it.</h2>
-  <ul class="notes">
-    <li><h3>Ads from the content’s own domain</h3><p>YouTube serves its ads from the same names as its videos. A filter that sees only names can’t tell the two apart, so those ads stay.</p></li>
-    <li><h3>Anything inside a connection</h3><p>Loq installs no certificate and opens nothing. It can’t see pages, messages or web addresses, which also means it can’t tidy up a page or block a single URL.</p></li>
-    <li><h3>Private DNS set to a provider</h3><p>With a provider’s hostname in Android’s Private DNS, every lookup goes there encrypted, past Loq. Loq notices and says so. Set Private DNS to Automatic or Off.</p></li>
-    <li><h3>Apps that bring their own DNS</h3><p>Chrome with a custom secure DNS provider, Firefox with DNS over HTTPS and apps with a resolver built in never ask Android, so Loq never sees their lookups.</p></li>
-    <li><h3>A second VPN</h3><p>Android runs one VPN at a time. While Loq is on, another VPN app can’t be.</p></li>
-  </ul>
-</section>
-
-<section>
-  <h2>Six lists, your own exceptions, and a count of what was struck out today.</h2>
-  <ul class="notes three">
-    <li><h3>Filter lists</h3><p>Six to choose from: HaGeZi Light, Normal and Pro, HaGeZi’s Threat Intelligence Feeds, StevenBlack’s unified hosts and OISD big. Only HaGeZi Light is on at first, with 103,998 domains on 25 December 2026. Loq fetches the ones you choose from their own sites and refreshes them daily.</p></li>
-    <li><h3>Your domains</h3><p>Allow a name a list gets wrong, or block one the lists miss. Each domain counts with its subdomains, and an allowed one wins over every list.</p></li>
-    <li><h3>Activity</h3><p>Today’s lookups hour by hour and how many were struck out, the names blocked most recently and the ones blocked most often. Tap a recent name to allow it.</p></li>
-    <li><h3>Excluded apps</h3><p>When an app misbehaves with Loq on, exclude it. Its lookups skip the filter and the rest of the phone stays covered.</p></li>
-    <li><h3>Quick Settings tile</h3><p>Loq’s switch, in the shade next to Wi-Fi and the torch.</p></li>
-    <li><h3>Always-on VPN</h3><p>With Android’s Always-on VPN, Loq starts with the phone and comes back whenever it stops. Leave “Block connections without VPN” off: Loq carries only DNS, so that switch would cut off everything else.</p></li>
-  </ul>
-  <table>
-    <caption>The lists, and the domains on each on 25 December 2026</caption>
-    <thead class="sr"><tr><th>List</th><th>Domains</th></tr></thead>
-    <tbody>
-      <tr><td>HaGeZi Light<small>on at first</small></td><td>103,998</td></tr>
-      <tr><td>HaGeZi Normal</td><td>198,106</td></tr>
-      <tr><td>HaGeZi Pro</td><td>240,950</td></tr>
-      <tr><td>HaGeZi Threat Intelligence Feeds<small>malware, phishing and scams</small></td><td>279,217</td></tr>
-      <tr><td>StevenBlack unified</td><td>91,974</td></tr>
-      <tr><td>OISD big</td><td>217,989</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<section class="keeps">
-  <h2>The names stay in memory and are never stored. Loq keeps the day’s counts, and those stay on the phone.</h2>
-  <ul class="notes">
-    <li><h3>Names are never stored</h3><p>The names your apps look up stay in memory and go nowhere but the DNS server Android would have asked. The list of recently blocked names is gone when Loq stops.</p></li>
-    <li><h3>Counts stay on the phone</h3><p>Loq keeps today’s counts per hour, your settings and the lists it downloaded. Your settings can be part of Android’s own backup, if you use it. Uninstalling removes the rest.</p></li>
-    <li><h3>It goes online only for the lists</h3><p>The one thing Loq itself fetches is the lists you choose: from GitHub for HaGeZi and StevenBlack, from oisd.nl for OISD.</p></li>
-    <li><h3>Nothing phones home</h3><p>Loq has no account, no analytics, no crash reports and no advertising. The source is <a href="https://github.com/dennistimmermann/loq">on GitHub</a> under the MIT licence, so this can be checked.</p></li>
-  </ul>
+  <h2>What it can’t do.</h2>
+  <p class="lede">Loq sees which site an app wants to reach, not what is sent there. It can block a whole site, but not one page of it. Apps and browsers that use their own secure DNS go around Loq.</p>
 </section>
 
 <section class="faq">
   <h2>Questions</h2>
   <div>
-    <details><summary>Is Loq a VPN?</summary><p>It uses Android’s VPN mechanism, because that is the only way an app without root can answer DNS lookups. Only DNS goes into it, and it ends on the phone. There is no server at the other end, and websites see the same address as before.</p></details>
-    <details><summary>Does it block ads?</summary><p>Many of them, as a side effect: a lot of advertising comes from the same names that track you, and those are on the lists. Ads served from the content’s own domain stay, YouTube’s among them.</p></details>
-    <details><summary>Which list should I pick?</summary><p>HaGeZi Light is on from the start and is the mildest of HaGeZi’s three. Normal and Pro strike out more and are likelier to break something. The Threat Intelligence Feeds cover malware, phishing and scam domains. Several lists can be on at once.</p></details>
-    <details><summary>An app stopped working. What now?</summary><p>Open Activity and look under Recently blocked. Tap the name the app needs and it is allowed from then on. If you’d rather not look for it, exclude the app.</p></details>
-    <details><summary>Does it need root?</summary><p>No. Loq is an ordinary app for Android 14 or later.</p></details>
-    <details><summary>Where do I get it?</summary><p>For now as an APK from GitHub. Android asks once whether your browser may install apps.</p></details>
-    <details><summary>What does it cost?</summary><p>Nothing. Loq is free.</p></details>
+    <details><summary>Does it block ads?</summary><p>Many of them. A lot of ads come from the same companies that track you, so they go too. Ads that come from the same place as the content stay, YouTube’s among them.</p></details>
+    <details><summary>An app stopped working. What now?</summary><p>Open Activity and look under Recently blocked. Tap the name the app needs, and it is allowed from then on. Or add the app to Excluded apps, and Loq leaves it alone.</p></details>
+    <details><summary>Why does Android ask about a VPN?</summary><p>Android’s VPN feature is the only way an app can filter like this without root. Loq is not a VPN service, though: there is no server behind it, your traffic doesn’t run through it, and websites see you as before. Android runs one VPN at a time, so Loq can’t be on together with another VPN app.</p></details>
+    <details><summary>Does it work with Private DNS?</summary><p>Not when Private DNS is set to a provider: then your phone’s lookups go around Loq. Loq tells you when that is the case. In Android’s network settings, set Private DNS to Automatic or Off.</p></details>
+    <details><summary>How do I install it?</summary><p>Download the APK from GitHub and open it. The first time, Android asks whether your browser may install apps. Allow it, then tap Install.</p></details>
   </div>
 </section>
 
 <section class="get">
-  <h2>Strike the trackers out.</h2>
-  <p class="go"><a class="button" href="https://github.com/dennistimmermann/loq/releases/latest">Download the APK</a><span>Free, for Android 14 or later.</span></p>
+  <h2>Get Loq.</h2>
+  <p class="go"><a class="button" href="https://github.com/dennistimmermann/loq/releases/latest">Download the APK</a><span>Free and open source. Android 14 or later, no root.</span></p>
 </section>
 </main>
 
