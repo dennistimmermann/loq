@@ -23,7 +23,7 @@ const { chromium } = require(execSync('npm root -g').toString().trim() + '/@play
 
 // ---------------------------------------------------------------- server
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
-  '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
+  '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -61,8 +61,6 @@ for (const name of pages) for (const colorScheme of SCHEMES) for (const width of
 
   await page.goto(base + name, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
-  // Lazy pictures load when scrolled to, so the screenshot and the checks see them.
-  await page.evaluate(() => Promise.all([...document.images].map(i => (i.scrollIntoView(), i.decode().catch(() => {})))).then(() => scrollTo(0, 0)));
   await page.screenshot({ path: join(out, `${name.replace('.html', '')}-${width}-${colorScheme}.png`), fullPage: true });
 
   const facts = await page.evaluate(() => ({
@@ -75,11 +73,17 @@ for (const name of pages) for (const colorScheme of SCHEMES) for (const width of
     noAlt: [...document.images].filter(i => !i.hasAttribute('alt')).map(i => i.src),
     headings: [...document.querySelectorAll('h2,h3')].map(h => h.textContent.trim()),
     text: document.body.innerText,
-    links: [...document.querySelectorAll('[href],[src]')].map(e => e.href || e.src).filter(Boolean),
+    links: [...document.querySelectorAll(':is(a,link)[href],[src]')].map(e => e.href || e.src).filter(Boolean),
     fonts: [...document.fonts].filter(f => f.status !== 'loaded').map(f => f.family),
     download: document.querySelector('.top .button')?.getBoundingClientRect().bottom,
-    images: [...document.images].map(i => ({ src: i.src, natural: i.naturalWidth / i.naturalHeight, stated: i.width / i.height, lazy: i.loading === 'lazy' })),
-    shot: document.querySelector('.phone img')?.getBoundingClientRect().top,
+    // The drawn app: how many, whether it reads as one labelled picture, and by how much its content spills out of its screen.
+    mock: [...document.querySelectorAll('.phone')].map(p => {
+      const screen = p.firstElementChild, app = screen.firstElementChild;
+      return { top: p.getBoundingClientRect().top,
+        picture: p.getAttribute('role') === 'img' && !!p.getAttribute('aria-label') && screen.getAttribute('aria-hidden') === 'true',
+        spill: Math.max(app.scrollHeight - screen.clientHeight, app.scrollWidth - screen.clientWidth),
+        cut: [...app.querySelectorAll('b,p,small,span')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.textContent) };
+    }),
     middle: [...document.querySelectorAll('main > *')].findIndex(e => e.matches('.shot')),
     parts: document.querySelectorAll('main > *').length,
   }));
@@ -88,11 +92,16 @@ for (const name of pages) for (const colorScheme of SCHEMES) for (const width of
   if (facts.scroll > 0) fail(tag, `scrolls sideways by ${facts.scroll}px`);
   if (!(facts.wide <= 0)) fail(tag, `the content is ${facts.wide}rem wider than --max`);
   if (name === 'index.html' && !(facts.download <= HEIGHT)) fail(tag, 'no download button on the first screen');
-  // The app's screenshot: one, in the middle of the page and below the first screen.
-  if (name === 'index.html' && !(facts.shot > HEIGHT && facts.middle > 0 && facts.middle < facts.parts - 1)) fail(tag, `the screenshot is not in the middle: ${facts.shot}px down, part ${facts.middle + 1} of ${facts.parts}`);
-  for (const i of facts.images) {
-    if (!(Math.abs(i.natural - i.stated) < .01)) fail(tag, `${i.src}: not loaded, or not the shape its width and height state`);
-    if (!i.lazy) fail(tag, `${i.src}: not lazy`);
+  // The drawn app: one, in the middle of the page and below the first screen, a labelled picture with nothing cut off.
+  if (name === 'index.html') {
+    const [mock, ...more] = facts.mock;
+    if (!mock || more.length) fail(tag, `${facts.mock.length} drawings of the app`);
+    else {
+      if (!(mock.top > HEIGHT && facts.middle > 0 && facts.middle < facts.parts - 1)) fail(tag, `the app's drawing is not in the middle: ${mock.top}px down, part ${facts.middle + 1} of ${facts.parts}`);
+      if (!mock.picture) fail(tag, "the app's drawing is not a labelled picture (role img, aria-label, content aria-hidden)");
+      if (mock.spill > 0) fail(tag, `the app's drawing spills out of its screen by ${mock.spill}px`);
+      mock.cut.forEach(t => fail(tag, `cut off in the app's drawing: "${t}"`));
+    }
   }
   if (width !== WIDTHS[0] || colorScheme !== SCHEMES[0]) continue;   // the rest depends on neither
 

@@ -50,7 +50,7 @@
 <body>
 
 <header class="top">
-  <a class="lockup" href="./"><svg class="mark" viewBox="22 22 64 64" aria-hidden="true"><pattern id="hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="1.3" height="3.2"/></pattern><rect x="31" y="35" width="40" height="7" fill="url(#hatch)"/><rect x="31" y="66" width="29" height="7" fill="url(#hatch)"/><path d="M25,60.5L28,47.5L83,47.5L80,60.5Z"/></svg><span>Loq</span></a>
+  <a class="lockup" href="./"><svg class="mark" viewBox="22 22 64 64" aria-hidden="true"><pattern id="hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="1.3" height="3.2"/></pattern><g id="mark"><rect x="31" y="35" width="40" height="7" fill="url(#hatch)"/><rect x="31" y="66" width="29" height="7" fill="url(#hatch)"/><path d="M25,60.5L28,47.5L83,47.5L80,60.5Z"/></g></svg><span>Loq</span></a>
   <a class="source" href="https://github.com/dennistimmermann/loq">Read the source</a>
   <a class="button" href="https://github.com/dennistimmermann/loq/releases/latest/download/loq.apk">Download</a>
 </header>
@@ -77,7 +77,30 @@
     <h2>See what it blocked.</h2>
     <p class="lede">The main screen shows how much Loq blocked today, next to the switch that turns it on and off. Tap the count to see which names were blocked most often and most recently. If one of the recent ones is something you need, tap it and Loq allows it from then on.</p>
   </div>
-  <figure class="phone"><img src="shots/main.webp" width="1280" height="2856" loading="lazy" decoding="async" alt="Loq’s main screen on a phone. A black card reads Protecting and counts what was blocked today. The settings are listed below it."></figure>
+  <div class="phone" role="img" aria-label="Loq’s main screen, with example figures. A black card reads Protecting, its switch is on, and it counts 1,284 blocked of 9,870 lookups today. The settings are listed below it."><div aria-hidden="true">
+    <div class="app">
+      <div class="lockup"><svg class="mark" viewBox="22 22 64 64"><use href="#mark"/></svg><span>Loq</span></div>
+      <div class="card">
+        <b>Protecting</b><i></i>
+        <p><span>1,284</span>blocked today</p>
+        <p><span>9,870</span>lookups</p>
+        <p><span>13 %</span>of lookups</p>
+      </div>
+      <small>Filtering</small>
+      <div class="rows">
+        <div><svg viewBox="0 -960 960 960"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Zm0-84q104-33 172-132t68-220v-189l-240-90-240 90v189q0 121 68 220t172 132Zm0-316Z"/></svg><p><b>Filter lists</b>1 list, 103,998 domains</p></div>
+        <div><svg viewBox="0 -960 960 960"><path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H160v400Z"/></svg><p><b>Your domains</b>Allowed 0, blocked 0</p></div>
+        <div><svg viewBox="0 -960 960 960"><path d="M120-520v-320h320v320H120Zm0 400v-320h320v320H120Zm400-400v-320h320v320H520Zm0 400v-320h320v320H520ZM200-600h160v-160H200v160Zm400 0h160v-160H600v160Zm0 400h160v-160H600v160Zm-400 0h160v-160H200v160Zm400-400Zm0 240Zm-240 0Zm0-240Z"/></svg><p><b>Excluded apps</b>None</p></div>
+      </div>
+      <small>Connection</small>
+      <div class="rows">
+        <div><svg viewBox="0 -960 960 960"><path d="m422-232 207-248H469l29-227-185 267h139l-30 208ZM320-80l40-280H160l360-520h80l-40 320h240L400-80h-80Zm151-390Z"/></svg><p><b>Always-on VPN</b>Off</p></div>
+      </div>
+      <div class="rows">
+        <div><svg viewBox="0 -960 960 960"><path d="M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg><p><b>About</b>Version 0.1.0</p></div>
+      </div>
+    </div>
+  </div></div>
   <div class="aside">
     <h2>What it can’t do.</h2>
     <p class="lede">Loq blocks by domain, and it’s all or nothing. If a domain is on one of your lists, every request to it is blocked, no matter what it’s for. Loq doesn’t look at what’s on a page, so it can’t filter content or hide one part of a site and keep the rest.</p>
