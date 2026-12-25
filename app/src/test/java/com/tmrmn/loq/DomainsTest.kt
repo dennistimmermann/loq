@@ -31,6 +31,20 @@ class DomainsTest {
     """))
 
     @Test fun comments() = assertEquals(listOf("a.com","b.com"),parse("# Title: list\na.com # ad server\n#c.com\n0.0.0.0 b.com#x"))
+    @Test fun adblock() = assertEquals(listOf("ads.com","b.com"),parse("""
+        [Adblock Plus 2.0]
+        ! Title: list
+        ||ads.com^
+        ||*.b.com^
+        @@||good.com^
+        ||c.com^${'$'}third-party
+        ||d.com/ads^
+        ||e.com
+        e.com##.banner
+        f.com#@#.ad
+        ##.ad
+    """))
+
     @Test fun wildcardAndDot() = assertEquals(listOf("a.com","b.com"),parse("*.a.com\nB.Com."))
 
     @Test fun clean() {

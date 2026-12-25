@@ -2,6 +2,7 @@ package com.tmrmn.loq
 
 import android.content.Context
 import android.content.SharedPreferences
+import java.net.URI
 
 // The settings, all that Android's backup takes (res/xml/data_extraction_rules.xml); local holds what belongs to this phone.
 val Context.prefs:SharedPreferences get() {
@@ -28,6 +29,10 @@ object Tuning {
     const val refresh = 24*60*60*1000L // ms between list downloads while Loq runs
     const val retry = 60*60*1000L // ms between checks for lists that are due or failed, e.g. after a first start offline
     const val timeout = 30_000 // ms, connect and read of a list download
+    // Domains in one list; above it the download fails, as compiling 2M takes about 70 MB and the largest public lists have
+    // under 1M (HaGeZi's full TIF 871k).
+    const val entries = 2_000_000
+    const val label = 40 // chars of an added list's address before it is shortened in the middle
     // shortcut: answers above it are truncated and the lookup fails (no TCP); 8 KiB is Android's resolver buffer.
     const val mtu = 8192
     const val recent = 100 // blocked names kept in memory for the Activity page
@@ -44,13 +49,38 @@ fun Context.chosen():Set<Source> = prefs.getStringSet("lists",null)?.let { ids -
     ?: Source.entries.filterTo(mutableSetOf()) { it.default }
 fun Context.allowed():Set<String> = prefs.getStringSet("allowed",null) ?: emptySet()
 fun Context.blocked():Set<String> = prefs.getStringSet("blocked",null) ?: emptySet()
+// The addresses of the lists the user added; one is on while it is there.
+fun Context.custom():Set<String> = prefs.getStringSet("custom",null) ?: emptySet()
+// What Loq downloads and uses: the chosen lists and the added ones.
+fun Context.feeds() = chosen().map { Feed(it.id,it.url) }+custom().map { Feed(feed(it),it) }
 // Package names whose lookups bypass the tunnel (Filter).
 fun Context.excluded():Set<String> = prefs.getStringSet("excluded",null) ?: emptySet()
 
-// Per downloaded list: its domain count, when it was last fetched (ms) and its ETag.
-fun Context.count(s:Source) = local.getInt(s.id+"Count",0)
-fun Context.updated(s:Source) = local.getLong(s.id+"Updated",0)
-fun Context.etag(s:Source) = local.getString(s.id+"Etag",null)
+// Per downloaded list: its domain count, when it was last fetched (ms), its ETag and whether the last download failed.
+fun Context.count(id:String) = local.getInt(id+"Count",0)
+fun Context.updated(id:String) = local.getLong(id+"Updated",0)
+fun Context.etag(id:String) = local.getString(id+"Etag",null)
+fun Context.failed(id:String) = local.getBoolean(id+"Failed",false)
+
+class Feed(val id:String, val url:String)
+
+// An added list's address as stored: trimmed, https with a host, without its fragment (the query stays); otherwise null.
+fun address(text:String):String? {
+    val s = text.trim().substringBefore('#')
+    val u = try { URI(s) } catch(e:Exception) { return null }
+    return s.takeIf { u.scheme.equals("https",true) && !u.host.isNullOrEmpty() }?.let { "https"+it.substring(5) }
+}
+
+// An added list's id, from its address; "u" keeps it apart from the Source ids.
+fun feed(url:String) = "u"+Domains.hash(url).toULong().toString(16)
+
+// An added list's title: host, path and query, shortened in the middle when long.
+fun label(url:String):String {
+    val u = URI(url)
+    val s = u.host+u.rawPath+(u.rawQuery?.let { "?$it" } ?: "")
+    val half = (Tuning.label-1)/2
+    return if(s.length<=Tuning.label) s else s.take(half)+"…"+s.takeLast(Tuning.label-1-half)
+}
 
 // The disclosure version the user agreed to (Setup), 0 for none.
 fun Context.consent() = local.getInt("consent",0)

@@ -17,8 +17,8 @@ fun Settings() {
     val always = Setup.alwaysOn()
     // Android lists Loq in its VPN settings only after the first VPN consent.
     val listed = c.granted()
-    val lists = c.chosen()
-    val domains = lists.sumOf { c.count(it) }
+    val lists = c.feeds()
+    val domains = lists.sumOf { c.count(it.id) }
     val excluded = c.excluded().size
 
     Screen(string(R.string.app_name),lockup=true) {
