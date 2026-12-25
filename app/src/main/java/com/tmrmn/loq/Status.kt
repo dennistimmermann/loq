@@ -1,5 +1,6 @@
 package com.tmrmn.loq
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -10,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -32,7 +34,9 @@ fun Status(on:Boolean, alert:Boolean) {
     val mood = when { alert -> Mood.Alert; on -> Mood.On; else -> Mood.Off }
     val ink = if(mood==Mood.Off) Brand.dim else Brand.name
 
-    Surface({ nav.open(Page.Activity) },Modifier.fillMaxWidth(),shape=RoundedCornerShape(28.dp),color=Brand.ground,contentColor=Brand.name) {
+    val shape = RoundedCornerShape(28.dp)
+    // A labelled click so TalkBack says where the card leads, now that the switch took the Activity label's place.
+    Surface(Modifier.fillMaxWidth().clip(shape).clickable(onClickLabel=string(R.string.activity)) { nav.open(Page.Activity) },shape=shape,color=Brand.ground,contentColor=Brand.name) {
         Column {
             Column(Modifier.padding(24.dp,20.dp,24.dp,20.dp),Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
