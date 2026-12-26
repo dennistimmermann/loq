@@ -2,6 +2,7 @@
 
 package com.tmrmn.loq
 
+import android.app.ActivityManager
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -187,6 +188,12 @@ fun AboutPage() {
                 { Item(it,null,string(R.string.version),stringResource(R.string.version_build,c.version,c.build)) },
                 { Item(it,null,string(R.string.made_by)) },
             )
+        }
+        // Debug build only, so not translated: onboarding from the start. Android closes the app, which ends the tunnel.
+        if(c.packageName.endsWith(".debug")) item {
+            Section(null,{ Item(it,null,"Reset","Deletes all settings and lists and starts onboarding again. Android closes the app.",{
+                c.getSystemService(ActivityManager::class.java).clearApplicationUserData()
+            }) })
         }
         item {
             Section(string(R.string.sources),*Source.entries.map { s -> @Composable { shapes:ListItemShapes ->
