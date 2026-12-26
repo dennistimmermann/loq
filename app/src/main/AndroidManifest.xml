@@ -17,6 +17,10 @@
   <service android:name=".Filter" android:exported="false" android:permission="android.permission.BIND_VPN_SERVICE">
    <intent-filter><action android:name="android.net.VpnService"/></intent-filter>
   </service>
+  <!-- Turns Loq on again after an update when it was on (Update.kt). -->
+  <receiver android:name=".Update" android:exported="false">
+   <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
+  </receiver>
   <service android:name=".Toggle" android:exported="true" android:label="@string/app_name" android:icon="@drawable/tile"
    android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
    <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
