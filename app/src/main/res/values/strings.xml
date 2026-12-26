@@ -27,6 +27,10 @@
   <item quantity="one">%1$d list, %2$,d domains</item>
   <item quantity="other">%1$d lists, %2$,d domains</item>
  </plurals>
+ <plurals name="lists_updated">
+  <item quantity="one">%1$d list, %2$,d domains, updated %3$s</item>
+  <item quantity="other">%1$d lists, %2$,d domains, updated %3$s</item>
+ </plurals>
  <string name="domains">Your domains</string>
  <string name="domains_summary">Allowed %2$d, blocked %3$d</string>
  <string name="excluded">Excluded apps</string>

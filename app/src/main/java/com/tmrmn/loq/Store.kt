@@ -64,6 +64,8 @@ fun Context.count(id:String) = local.getInt(id+"Count",0)
 fun Context.updated(id:String) = local.getLong(id+"Updated",0)
 fun Context.etag(id:String) = local.getString(id+"Etag",null)
 fun Context.failed(id:String) = local.getBoolean(id+"Failed",false)
+// The oldest download among the lists in use, 0 while one was never downloaded.
+fun Context.oldest() = feeds().minOfOrNull { updated(it.id) } ?: 0L
 
 class Feed(val id:String, val url:String)
 

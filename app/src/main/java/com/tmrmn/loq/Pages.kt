@@ -79,7 +79,7 @@ fun ListsPage() {
         item {
             // The total and the oldest update, so a reload shows at once.
             val total = feeds.sumOf { c.count(it.id) }
-            val oldest = feeds.minOfOrNull { c.updated(it.id) } ?: 0L
+            val oldest = c.oldest()
             val summary = when {
                 Lists.busy -> string(R.string.updating)
                 oldest==0L -> string(R.string.total_new,total)
