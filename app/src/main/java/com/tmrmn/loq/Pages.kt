@@ -85,8 +85,7 @@ fun ListsPage() {
                 oldest==0L -> string(R.string.total_new,total)
                 else -> string(R.string.total,total,ago(oldest))
             }
-            val live = Filter.live
-            Section(null,{ Item(it,R.drawable.ic_refresh,string(if(live==null) R.string.update_off else R.string.update),summary,{ live?.reload() },enabled=live!=null && !Lists.busy) })
+            Section(null,{ Item(it,R.drawable.ic_refresh,string(R.string.update),summary,{ Lists.reload(c) },enabled=!Lists.busy) })
         }
     }
 }

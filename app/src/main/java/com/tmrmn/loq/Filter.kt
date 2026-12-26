@@ -107,7 +107,7 @@ class Filter:VpnService() {
 
     val running get() = tun!=null
 
-    fun reload() = lists?.reload()
+    fun rebuild() = lists?.rebuild()
 
     // Another VPN took the slot.
     override fun onRevoke() = off()

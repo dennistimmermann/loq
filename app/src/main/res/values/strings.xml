@@ -64,7 +64,6 @@
  <string name="list_summary">%2$,d domains, updated %3$s</string>
  <string name="choose">Lists</string>
  <string name="update">Update now</string>
- <string name="update_off">Turn on %1$s to update</string>
  <string name="updating">Updating…</string>
  <string name="just_now">just now</string>
  <string name="total">%2$,d domains in total, updated %3$s</string>
