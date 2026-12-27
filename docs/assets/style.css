@@ -45,7 +45,8 @@ footer nav{display:flex;gap:1.5rem}
 .hero{padding:clamp(1.5rem,4vw,3rem) 0 0}
 h1,.run,.get h2{font:400 var(--giant)/1.16 var(--serif);letter-spacing:-.015em}
 h1,.get h2{text-wrap:balance}
-/* The names step back in a faint grey between the two sentences, three lines at a time; on a narrow screen the type shrinks until
+/* The names step back in a faint grey between the two sentences, as many lines as fit with them in one screen (three without
+   JavaScript); on a narrow screen the type shrinks until
    the longest name fits. Each step moves them up a line: the top line fades out, the next fades in, and a marked name gets its
    marker (js/feed.js). */
 .run{font-size:min(var(--giant),7.5vw)}
