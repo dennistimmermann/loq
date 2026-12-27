@@ -58,7 +58,9 @@
 <main>
 <div class="hero">
   <h1>Trackers, redacted.</h1>
-  <p class="run">All day your phone asks for names: <span class="names"><span>www.tagesschau.de,</span> <span><mark>googleads.g.doubleclick.net</mark>,</span> <span><mark>script.hotjar.com</mark>,</span> <span>api.open-meteo.com,</span> <span><mark>app-measurement.com</mark>,</span> <span>chat.signal.org,</span> <span>en.wikipedia.org,</span> <span><mark>t.appsflyer.com</mark>.</span></span> <span class="end">Loq reads every one and blocks those on your lists.</span></p>
+  <p class="run">All day your phone asks for names:</p>
+  <ul class="run feed"><li>www.tagesschau.de</li><li><mark>googleads.g.doubleclick.net</mark></li><li><mark>script.hotjar.com</mark></li><li>api.open-meteo.com</li><li><mark>app-measurement.com</mark></li><li>chat.signal.org</li><li>en.wikipedia.org</li><li><mark>t.appsflyer.com</mark></li><li>open.spotify.com</li><li><mark>api.mixpanel.com</mark></li><li>www.theguardian.com</li><li>duckduckgo.com</li><li><mark>analytics.tiktok.com</mark></li><li>fonts.gstatic.com</li><li>www.reddit.com</li><li><mark>bat.bing.com</mark></li></ul>
+  <p class="run">Loq reads every one and blocks those on your lists.</p>
   <p class="lede">Before an app or a web page can connect to a site, your phone has to ask a service where to find it by name. Loq checks every name against your block lists and if a name is on one, Loq blocks the connection. Everything else works as usual, in your apps as well as in the browser.</p>
   <p class="go"><a class="button" href="https://github.com/dennistimmermann/loq/releases/latest/download/loq.apk">Download for Android</a></p>
 </div>
@@ -142,5 +144,6 @@
   <nav aria-label="Legal"><a href="impressum.html" rel="nofollow">Impressum</a><a href="privacy.html" rel="nofollow">Privacy</a><a href="terms.html" rel="nofollow">Terms</a></nav>
 </footer>
 
+<script src="js/feed.js" defer></script>
 </body>
 </html>
