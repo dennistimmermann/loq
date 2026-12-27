@@ -32,6 +32,9 @@ against your block lists, on the phone, and blocks the ones on them. Everything 
 Download the APK from the [latest release](https://github.com/dennistimmermann/loq/releases/latest) and open it on a phone
 with Android 14 or later. Android asks you to allow installs from your browser or Files app first.
 
+For updates, add Loq to [Obtainium](https://github.com/ImranR98/Obtainium), an app that installs new versions straight from
+GitHub: [open this link](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/dennistimmermann/loq) on your phone, or paste `https://github.com/dennistimmermann/loq` there.
+
 ## How it works
 
 Loq is a local DNS filter. It uses Android's VPN feature to receive only the phone's DNS lookups; all other traffic goes
