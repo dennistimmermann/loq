@@ -14,11 +14,12 @@ const row = s => Math.round(s.offsetTop / line());
 const screen = document.createElement('div');
 screen.style.cssText = 'position:absolute;top:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
 
-// Lines for the screen less everything above the names and the sentence after them, with half a line to spare; 3 to 6.
+// Lines for the screen less everything above the names and everything after them up to the download button, with half a line
+// to spare; 3 to 6.
 const fit = () => {
   const lh = line();
   const above = feed.getBoundingClientRect().top + scrollY;
-  const after = feed.nextElementSibling.getBoundingClientRect().height;
+  const after = feed.parentElement.getBoundingClientRect().bottom - feed.getBoundingClientRect().bottom;
   shown = Math.min(6, Math.max(3, Math.floor((screen.offsetHeight - above - after - lh / 2) / lh)));
   feed.style.height = shown * lh + 'px';
 };
