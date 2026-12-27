@@ -5,8 +5,7 @@
 <h1 align="center">Loq</h1>
 
 <p align="center">
-  <b>Trackers, redacted.</b><br>
-  A tracker and malware blocker for Android.
+  <b>A tracker and malware blocker for Android.</b>
 </p>
 
 <p align="center">

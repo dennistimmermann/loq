@@ -118,7 +118,7 @@
  <string name="agree_continue">Agree and continue</string>
  <string name="not_now">Not now</string>
 
- <string name="welcome_title">Trackers, redacted.</string>
+ <string name="welcome_title">A tracker and malware blocker for Android.</string>
  <string name="welcome_text">%1$s blocks trackers and malware on this phone, in your apps as well as in the browser.</string>
  <string name="get_started">Get started</string>
  <string name="skip">Skip</string>
